@@ -302,6 +302,7 @@
   function bandOf(s) {
     var st = (window.STATS || {})[s.id] || {};
     if (s.status === 'blocked') return { i: -1, t: 'مقفول دلوقتي', cls: 'bad', why: s.why };
+    if (!profileReady().ok) return { i: 0, t: 'لسه محسوبة', cls: 'gray', why: 'كمّل ملفك عشان نحسب نسبتك الشخصية.' };
     var r = rangeOf(s);
     var notes = [];
     if (r.lo == null) notes.push('مفيش رقم منشور نقدر نبني عليه.');
@@ -344,10 +345,21 @@
         '<div class="row between" style="align-items:flex-start"><div class="row" style="gap:11px"><div class="mono' + mc + '" style="width:42px;height:42px;font-size:18px">' + esc(s.en.charAt(0)) + '</div>' +
         '<div><div style="font-family:var(--ff-d);font-weight:800;font-size:18px">' + esc(s.ar) + '</div><div class="xs muted">' + arDate(s.dl) + ' — ' + (days(s.dl) < 0 ? 'فات' : days(s.dl) + ' يوم') + '</div></div></div>' +
         '<span class="tag ' + b.cls + '">' + esc(b.t) + '</span></div>' +
-        (function(){ var r = rangeOf(s); return '<div class="rangebox"><div class="row between" style="align-items:baseline"><div><div class="rlabel">مدى تقديري</div><div class="rnum">' + esc(r.txt) + '</div></div><div class="rx">تقدير</div></div><div class="rformula">' + esc(r.f) + '</div></div>'; })() +
+        (function(){
+          var ready = profileReady();
+          var pub = '<div class="pubbox"><div class="rlabel">النسبة العامة (منشورة)</div><div class="pubrow">' +
+            '<div><b>' + (st.acc == null ? 'مش متحقق' : st.acc + '%') + '</b><span>القبول الكلي</span></div>' +
+            '<div><b>' + ((st.intlApps && st.intlAdm) ? (Math.round(st.intlAdm / st.intlApps * 1000) / 10) + '%' : 'مش منشورة') + '</b><span>قبول الدوليين</span></div>' +
+            '</div></div>';
+          if (!ready.ok) {
+            return pub + '<div class="lockbox"><div class="lockico">🔒</div><div class="grow"><div class="lt">نسبتك الشخصية: لسه محسوبة</div>' +
+              '<div class="ls">كمّل ملفك الأول: ' + esc(missingList().join(' + ')) + ' — وبعدها الرقم بيتحسب من بياناتك وسياسة كل جامعة.</div>' +
+              '<a class="btn sm soft" style="margin-top:9px" href="#/profile">كمّل ملفك</a></div></div>';
+          }
+          var r = rangeOf(s);
+          return pub + '<div class="rangebox"><div class="row between" style="align-items:baseline"><div><div class="rlabel">نسبتك الشخصية (تقديري)</div><div class="rnum">' + esc(r.txt) + '</div></div><div class="rx">من ملفك</div></div><div class="rformula">' + esc(r.f) + '</div><div class="rnote">المعاملات دي تقديرية ومش علم دقيق — لكنها بتتحسب من ملفك فعلًا وبتتغير لما تعدّله.</div></div>';
+        })() +
         '<div class="numgrid">' +
-          numCell('نسبة القبول', st.acc == null ? 'مش متحقق' : st.acc + '%') +
-          numCell('قبول الدوليين', (st.intlApps && st.intlAdm) ? (Math.round(st.intlAdm / st.intlApps * 1000) / 10) + '%' : 'مش منشور') +
           numCell('متقدمين', st.apps ? fmt(st.apps) : 'مش منشور') +
           numCell('مقبولين', st.adm ? fmt(st.adm) : 'مش منشور') +
           numCell('need-blind للدوليين', st.needBlind === true ? 'نعم' : st.needBlind === false ? 'لأ' : 'مش متحقق') +
