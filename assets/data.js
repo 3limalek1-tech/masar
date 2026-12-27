@@ -245,16 +245,16 @@ window.QUICK_SCHOOLS = [
 window.STATS = {
   amherst:    { acc:7.7,  apps:15819, adm:1222, enr:485,  intlApps:6346, intlAdm:92,  needBlind:true,  fullNeed:true,  sat:[null,null], act:[null,null], cds:'https://www.amherst.edu/about/facts/common_data_sets' },
   williams:   { acc:8.6,  apps:15520, adm:1336, enr:567,  intlApps:null, intlAdm:null, needBlind:false, fullNeed:true,  sat:[null,null], act:[null,null], cds:'https://hub.williams.edu/institutional-research/common-data-set/' },
-  princeton:  { acc:4.4,  apps:42303, adm:1868, enr:1408, intlApps:10567, intlAdm:241, needBlind:true,  fullNeed:true,  sat:[760,800],  act:[34,35], cds:'https://ir.princeton.edu/other-university-data/common-data-set' },
+  princeton:  { acc:4.4,  apps:42303, adm:1868, enr:1408, intlApps:10567, intlAdm:241, needBlind:true,  fullNeed:true,  sat:[760,800],  act:[34,35], cds:'https://ir.princeton.edu/other-university-data/common-data-set', avgAid:79320 },
   pomona:     { acc:null, apps:null,  adm:null, enr:null, intlApps:null, intlAdm:null, needBlind:false, fullNeed:true,  sat:[null,null], act:[null,null], cds:'https://www.pomona.edu/administration/institutional-research/information-center/common-data-set' },
   grinnell:   { acc:14.5, apps:9758,  adm:1416, enr:null, intlApps:null, intlAdm:null, needBlind:false, fullNeed:true,  sat:[1430,1520], act:[null,null], cds:'https://www.grinnell.edu/about/leadership/offices-services/institutional-effectiveness/common-data-set' },
-  swarthmore: { acc:7.5,  apps:12995, adm:977,  enr:426,  intlApps:null, intlAdm:null, needBlind:false, fullNeed:true,  sat:[null,null], act:[null,null], cds:'https://www.swarthmore.edu/institutional-effectiveness/common-data-set' },
+  swarthmore: { acc:7.5,  apps:12995, adm:977,  enr:426,  intlApps:null, intlAdm:null, needBlind:false, fullNeed:true,  sat:[null,null], act:[null,null], cds:'https://www.swarthmore.edu/institutional-effectiveness/common-data-set', avgAid:74043 },
   reed:       { acc:29.2, apps:9606,  adm:2804, enr:342,  intlApps:null, intlAdm:null, needBlind:false, fullNeed:true,  sat:[630,740],  act:[29,34], cds:'https://www.reed.edu/ir/cds/' },
-  carleton:   { acc:21.8, apps:6796,  adm:1480, enr:null, intlApps:3290, intlAdm:132, needBlind:false, fullNeed:true,  sat:[720,780],  act:[null,null], cds:'https://www.carleton.edu/institutional-research/common-data-set/' },
-  harvard:    { acc:4.2,  apps:47893, adm:2003, enr:1675, intlApps:null, intlAdm:null, needBlind:true,  fullNeed:true,  sat:[730,790],  act:[33,35], cds:'https://oira.harvard.edu/common-data-set' },
-  yale:       { acc:4.7,  apps:50264, adm:2387, enr:null, intlApps:null, intlAdm:null, needBlind:true,  fullNeed:true,  sat:[730,780],  act:[null,null], cds:'https://oir.yale.edu/common-data-set' },
+  carleton:   { acc:21.8, apps:6796,  adm:1480, enr:null, intlApps:3290, intlAdm:132, needBlind:false, fullNeed:true,  sat:[720,780],  act:[null,null], cds:'https://www.carleton.edu/institutional-research/common-data-set/', avgAid:66762 },
+  harvard:    { acc:4.2,  apps:47893, adm:2003, enr:1675, intlApps:null, intlAdm:null, needBlind:true,  fullNeed:true,  sat:[730,790],  act:[33,35], cds:'https://oira.harvard.edu/common-data-set', avgAid:72749 },
+  yale:       { acc:4.7,  apps:50264, adm:2387, enr:null, intlApps:null, intlAdm:null, needBlind:true,  fullNeed:true,  sat:[730,780],  act:[null,null], cds:'https://oir.yale.edu/common-data-set', avgAid:73273 },
   brown:      { acc:null, apps:null,  adm:null, enr:null, intlApps:null, intlAdm:null, needBlind:true,  fullNeed:true,  sat:[null,null], act:[null,null], cds:'https://oir.brown.edu/institutional-data/common-data-set' },
-  dartmouth:  { acc:6.0,  apps:28230, adm:1699, enr:1205, intlApps:8163, intlAdm:null, needBlind:null,  fullNeed:true,  sat:[720,790],  act:[32,35], cds:'https://www.dartmouth.edu/oir/pdfs/cds_2025-26.pdf' }
+  dartmouth:  { acc:6.0,  apps:28230, adm:1699, enr:1205, intlApps:8163, intlAdm:null, needBlind:null,  fullNeed:true,  sat:[720,790],  act:[32,35], cds:'https://www.dartmouth.edu/oir/pdfs/cds_2025-26.pdf', avgAid:71873 }
 };
 
 window.STATS_META = {
