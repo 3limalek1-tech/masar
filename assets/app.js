@@ -300,7 +300,7 @@
         '<div><div style="font-family:var(--ff-d);font-weight:800;font-size:18px">' + esc(s.ar) + '</div><div class="xs muted">' + arDate(s.dl) + ' — ' + (days(s.dl) < 0 ? 'فات' : days(s.dl) + ' يوم') + '</div></div></div>' +
         '<span class="tag ' + b.cls + '">' + esc(b.t) + '</span></div>' +
         '<div class="numgrid">' +
-          numCell('نسبة القبول', st.acc == null ? 'مش منشور' : st.acc + '%') +
+          numCell('نسبة القبول', st.acc == null ? 'مش متحقق' : st.acc + '%') +
           numCell('قبول الدوليين', st.intlAcc == null ? 'مش منشور' : st.intlAcc + '%') +
           numCell('need-blind', st.needBlind === true ? 'نعم' : st.needBlind === false ? 'لأ' : 'مش متحقق') +
           numCell('تغطية الاحتياج', st.fullNeed ? '100%' : 'مش مؤكد') +

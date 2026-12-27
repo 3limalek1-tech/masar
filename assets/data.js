@@ -251,8 +251,8 @@ window.STATS = {
   grinnell:   { acc:14.5, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.grinnell.edu/about/leadership/offices-services/institutional-effectiveness/common-data-set' },
   carleton:   { acc:21.8, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.carleton.edu/institutional-research/common-data-set/' },
   reed:       { acc:29.2, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.reed.edu/ir/cds/' },
-  amherst:    { acc:null, intlAcc:null, needBlind:true,  fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.amherst.edu/about/facts/common_data_sets' },
-  williams:   { acc:null, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:70,   aidIntlAvg:90000, cds:'https://hub.williams.edu/institutional-research/common-data-set/' },
+  amherst:    { acc:7.7,  intlAcc:null, needBlind:true,  fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.amherst.edu/about/facts/common_data_sets' },
+  williams:   { acc:8.6,  intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:70,   aidIntlAvg:90000, cds:'https://hub.williams.edu/institutional-research/common-data-set/' },
   pomona:     { acc:null, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:41,   aidIntlAvg:74000, cds:'https://www.pomona.edu/administration/institutional-research/information-center/common-data-set' },
   brown:      { acc:null, intlAcc:null, needBlind:true,  fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://oir.brown.edu/institutional-data/common-data-set' }
 };
