@@ -10,9 +10,9 @@
   function DEF() {
     return {
       v: 1,
-      profile: { name: 'علي مالك', email: '3limalek1@gmail.com', phone: '', city: 'بني سويف', country: 'مصر', dob: '2007-12-01', citizenship: 'مصري' },
-      education: { school: 'Sun International Schools', diploma: 'American Diploma', grad: '2026', gpa: '3.96', scale: '4.0', uni: 'جامعة النهضة — كلية الحاسبات', uniStart: '2026-09-19', term2: '2027-02-06' },
-      tests: { est: '1000', sat: '', act: '', engType: '', engScore: '', engDate: '' },
+      profile: { name: '', email: '', phone: '', city: '', country: 'مصر', dob: '', citizenship: 'مصري' },
+      education: { school: '', diploma: 'American Diploma', grad: '2026', gpa: '', scale: '4.0', uni: '', uniStart: '', term2: '' },
+      tests: { est: '', sat: '', act: '', engType: '', engScore: '', engDate: '' },
       activities: [
         { t: 'تطبيق راسخ', role: 'مطوّر', org: 'مشروع شخصي', desc: '', hours: '', weeks: '' },
         { t: 'تطبيق سكينة', role: 'مطوّر', org: 'مشروع شخصي', desc: '', hours: '', weeks: '' },
@@ -300,17 +300,17 @@
       '<div class="divider"></div><div class="row wrap" style="gap:6px"><span class="tag info">' + esc(e.uni) + '</span><span class="tag gray">' + esc(t.est ? 'EST ' + t.est : 'من غير EST') + '</span>' + (t.sat ? '<span class="tag gray">SAT ' + esc(t.sat) + '</span>' : '<span class="tag warn">مفيش SAT</span>') + '</div></div>';
 
     h += '<div class="sec"><div class="sec-h"><h2>البيانات الشخصية</h2></div><div class="card">' +
-      inp('الاسم الكامل (زي الباسبور)', 'profile.name', S.profile.name) +
+      inp('الاسم الكامل (زي الباسبور)', 'profile.name', S.profile.name, 'الاسم زي الباسبور') +
       inp('الإيميل', 'profile.email', S.profile.email, '', 'email') +
       inp('الموبايل', 'profile.phone', S.profile.phone, '+20...', 'tel') +
-      '<div class="grid2">' + inp('المدينة', 'profile.city', S.profile.city) + inp('الدولة', 'profile.country', S.profile.country) + '</div>' +
+      '<div class="grid2">' + inp('المدينة', 'profile.city', S.profile.city, 'مدينتك') + inp('الدولة', 'profile.country', S.profile.country) + '</div>' +
       '<div class="grid2">' + inp('تاريخ الميلاد', 'profile.dob', S.profile.dob, '', 'date') + inp('الجنسية', 'profile.citizenship', S.profile.citizenship) + '</div></div></div>';
 
     h += '<div class="sec"><div class="sec-h"><h2>التعليم</h2></div><div class="card">' +
-      inp('المدرسة الثانوية', 'education.school', e.school) +
+      inp('المدرسة الثانوية', 'education.school', e.school, 'اسم مدرستك') +
       inp('نوع الشهادة', 'education.diploma', e.diploma) +
-      '<div class="grid2">' + inp('سنة التخرج', 'education.grad', e.grad) + inp('GPA', 'education.gpa', e.gpa) + '</div>' +
-      inp('الجامعة الحالية', 'education.uni', e.uni) +
+      '<div class="grid2">' + inp('سنة التخرج', 'education.grad', e.grad) + inp('GPA', 'education.gpa', e.gpa, '3.96') + '</div>' +
+      inp('الجامعة الحالية', 'education.uni', e.uni, 'اسم الجامعة والكلية') +
       '<div class="grid2">' + inp('بدأت الجامعة', 'education.uniStart', e.uniStart, '', 'date') + inp('بداية الترم التاني', 'education.term2', e.term2, '', 'date') + '</div>' +
       '<p class="hintline">تاريخ بداية الترم التاني هو اللي بيحدد إذا هتكون first-year ولا transfer في ويليامز وبومونا وبرينستون.</p></div></div>';
 
