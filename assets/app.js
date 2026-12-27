@@ -301,9 +301,13 @@
         '<span class="tag ' + b.cls + '">' + esc(b.t) + '</span></div>' +
         '<div class="numgrid">' +
           numCell('نسبة القبول', st.acc == null ? 'مش متحقق' : st.acc + '%') +
-          numCell('قبول الدوليين', st.intlAcc == null ? 'مش منشور' : st.intlAcc + '%') +
-          numCell('need-blind', st.needBlind === true ? 'نعم' : st.needBlind === false ? 'لأ' : 'مش متحقق') +
+          numCell('قبول الدوليين', (st.intlApps && st.intlAdm) ? (Math.round(st.intlAdm / st.intlApps * 1000) / 10) + '%' : 'مش منشور') +
+          numCell('متقدمين', st.apps ? fmt(st.apps) : 'مش منشور') +
+          numCell('مقبولين', st.adm ? fmt(st.adm) : 'مش منشور') +
+          numCell('need-blind للدوليين', st.needBlind === true ? 'نعم' : st.needBlind === false ? 'لأ' : 'مش متحقق') +
           numCell('تغطية الاحتياج', st.fullNeed ? '100%' : 'مش مؤكد') +
+          numCell('مدى SAT', st.sat && st.sat[0] ? st.sat[0] + '–' + st.sat[1] : 'مش منشور') +
+          numCell('مدى ACT', st.act && st.act[0] ? st.act[0] + '–' + st.act[1] : 'مش منشور') +
         '</div>' +
         '<p class="small" style="margin-top:12px;line-height:1.75;color:var(--ink-2)">' + esc(b.why) + '</p>' +
         '<p class="xs muted" style="margin-top:8px">مقارنة بأرقام منشورة، مش نسبة قبول شخصية.</p>' +
@@ -314,6 +318,7 @@
     h += '<div class="card"><h3 style="font-size:16px;margin-bottom:8px">مصدر الأرقام</h3><p class="xs muted" style="line-height:1.8">' + esc((window.STATS_META || {}).cycle || '') + ' — آخر تحقق ' + esc((window.STATS_META || {}).checked || '') + '.<br>' + esc((window.STATS_META || {}).note || '') + '<br>' + esc((window.STATS_META || {}).aidNote || '') + '</p></div>';
     view.innerHTML = h;
   }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function numCell(k, v) {
     return '<div class="numcell"><b>' + esc(v) + '</b><span>' + esc(k) + '</span></div>';
   }
@@ -553,6 +558,76 @@
 
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveNow(); });
+
+  /* ---------- swipe between tabs ---------- */
+  (function () {
+    var ORDER = ['home', 'plan', 'schools', 'profile', 'write', 'docs'];
+    var startX = 0, startY = 0, dx = 0, active = false, locked = null;
+    function curPage() {
+      var p = (location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] || 'home';
+      if (p === 'school') return 'schools';
+      if (p === 'essay') return 'write';
+      if (p === 'chances') return 'schools';
+      if (p === 'advice') return 'home';
+      return p;
+    }
+    view.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      var t = e.target;
+      if (t.closest('textarea, input, select, .chips, .tl, details')) { active = false; return; }
+      active = true; locked = null; dx = 0;
+      startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+      view.style.transition = 'none';
+    }, { passive: true });
+    view.addEventListener('touchmove', function (e) {
+      if (!active) return;
+      dx = e.touches[0].clientX - startX;
+      var dy = e.touches[0].clientY - startY;
+      if (locked === null) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) locked = 'x';
+        else if (Math.abs(dy) > 12) { locked = 'y'; active = false; view.style.transform = ''; return; }
+        else return;
+      }
+      if (locked !== 'x') return;
+      view.style.transform = 'translateX(' + (dx * 0.42) + 'px)';
+      view.style.opacity = String(Math.max(.55, 1 - Math.abs(dx) / 520));
+    }, { passive: true });
+    function end() {
+      if (!active) return;
+      active = false;
+      var w = Math.min(360, window.innerWidth);
+      var go = Math.abs(dx) > Math.min(72, w * 0.2);
+      var i = ORDER.indexOf(curPage());
+      var next = null;
+      if (go && i > -1) {
+        // RTL: swipe right (dx>0) goes to previous tab (visually left), swipe left goes next
+        next = dx > 0 ? ORDER[i - 1] : ORDER[i + 1];
+      }
+      if (next) {
+        view.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s';
+        view.style.transform = 'translateX(' + (dx > 0 ? w * 0.25 : -w * 0.25) + 'px)';
+        view.style.opacity = '0';
+        setTimeout(function () {
+          location.hash = '#/' + next;
+          view.style.transition = 'none';
+          view.style.transform = 'translateX(' + (dx > 0 ? -40 : 40) + 'px)';
+          requestAnimationFrame(function () {
+            view.style.transition = 'transform .26s cubic-bezier(.2,.8,.2,1), opacity .26s';
+            view.style.transform = 'translateX(0)';
+            view.style.opacity = '1';
+          });
+        }, 190);
+      } else {
+        view.style.transition = 'transform .24s cubic-bezier(.2,.8,.2,1), opacity .24s';
+        view.style.transform = 'translateX(0)';
+        view.style.opacity = '1';
+      }
+      dx = 0;
+    }
+    view.addEventListener('touchend', end, { passive: true });
+    view.addEventListener('touchcancel', end, { passive: true });
+  })();
+
   if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
   route();
 })();
