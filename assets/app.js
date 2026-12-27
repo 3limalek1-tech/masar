@@ -399,7 +399,7 @@
     var act = t.dataset.act;
     if (act === 'toggle') { S.plan[t.dataset.id] = !S.plan[t.dataset.id]; save(); route(); }
     else if (act === 'filter') { filter = t.dataset.k; schools(); }
-    else if (act === 'appstate') { S.schools = S.schools || {}; S.schools[t.dataset.id] = { state: t.dataset.k }; save(); schoolDetail(t.dataset.id); }
+    else if (act === 'appstate') { S.schools = S.schools || {}; S.schools[t.dataset.id] = S.schools[t.dataset.id] || {}; S.schools[t.dataset.id].state = t.dataset.k; save(); schoolDetail(t.dataset.id); }
     else if (act === 'scheck') {
       S.schools = S.schools || {};
       var sid = t.dataset.id;
