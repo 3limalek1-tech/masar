@@ -228,7 +228,8 @@
 
     h += '<div class="card"><h3 style="font-size:18px;margin-bottom:10px">المصدر الرسمي</h3>' + s.src.map(function (x) { return '<div class="item"><div class="grow small">' + esc(x.t) + '</div><a class="btn sm ghost" href="' + x.u + '" target="_blank" rel="noopener">افتح</a></div>'; }).join('') + '<p class="xs muted" style="margin-top:10px">آخر تحقق: ' + CHECKED + '</p></div>';
 
-    h += '<div class="card"><h3 style="font-size:18px;margin-bottom:10px">حالة طلبك</h3>' + appStatus(s.id) + schoolChecks(s.id) + '</div>';
+    h += '<div class="aibar" style="margin-top:12px"><div class="t">عايز رأي في فرصك في ' + esc(s.ar) + ' وإيه اللي تصلحه؟</div><button data-act="ai" data-kind="school" data-id="' + s.id + '">اسأل AI</button></div>';
+    h += '<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:10px">حالة طلبك</h3>' + appStatus(s.id) + schoolChecks(s.id) + '</div>';
     view.innerHTML = h;
   }
   var SCHECK = [['app','الطلب اتبعت'],['fee','الرسوم/الإعفاء'],['recs','التوصيات'],['eng','اختبار الإنجليزي'],['aid','ملف المساعدة']];
