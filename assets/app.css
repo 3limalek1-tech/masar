@@ -108,8 +108,8 @@ ul{margin:0;padding-inline-start:1.15em}
 .hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%);top:-90px;left:-60px}
 .hero h2{font-size:var(--fs-sm);font-weight:600;opacity:.82;letter-spacing:.2px}
-.hero .num{font-family:var(--ff-d);font-size:56px;font-weight:900;line-height:1;margin:6px 0 2px}
-.hero .num small{font-size:19px;font-weight:700;opacity:.8;margin-inline-start:6px}
+.hero .num{font-family:var(--ff-d);font-size:50px;font-weight:900;line-height:1;margin:6px 0 2px;white-space:nowrap;display:flex;align-items:baseline;gap:7px}
+.hero .num small{font-size:18px;font-weight:700;opacity:.82;margin:0}
 .hero .what{font-size:var(--fs-sm);opacity:.92;margin-top:8px}
 .hero .foot{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.18);font-size:var(--fs-xs);opacity:.9}
 .ring{--p:0;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;flex:none;
@@ -139,7 +139,7 @@ ul{margin:0;padding-inline-start:1.15em}
 .school h3{font-size:19px;font-weight:800}
 .school .en{font-size:12px;color:var(--faint);letter-spacing:.3px;direction:ltr;text-align:right}
 .school .dl{margin-inline-start:auto;text-align:center;flex:none;min-width:64px;padding:6px 8px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
-.school .dl b{display:block;font-family:var(--ff-d);font-size:19px;font-weight:900;line-height:1.1}
+.school .dl b{display:block;font-family:var(--ff-d);font-size:20px;font-weight:900;line-height:1.1;white-space:nowrap}
 .school .dl span{font-size:10.5px;color:var(--muted)}
 .school .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
 .school .line{font-size:var(--fs-xs);color:var(--ink2);margin-top:9px;display:flex;gap:7px;align-items:flex-start}
@@ -218,3 +218,8 @@ textarea.essay{min-height:320px;font-size:16.5px;line-height:1.9}
 
 @media (max-width:360px){:root{--fs:16px;--fs-xl:23px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.tl-day.past .tl-date{color:var(--faint)}
+.instep{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.instep:last-child{border-bottom:0}
+.pillnum{font-family:var(--ff-d);font-weight:900;font-size:15px;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:4px 9px;flex:none}

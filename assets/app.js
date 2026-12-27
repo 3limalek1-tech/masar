@@ -121,7 +121,7 @@
       var d = dlText(first.dl);
       h += '<section class="hero"><h2>أقرب موعد تقديم</h2>' +
         '<div class="row between" style="align-items:flex-end">' +
-        '<div><div class="num">' + (days(first.dl) <= 0 ? 'اليوم' : days(first.dl)) + (days(first.dl) > 0 ? '<small>يوم</small>' : '') + '</div>' +
+        '<div><div class="num">' + (days(first.dl) <= 0 ? 'اليوم' : days(first.dl) + '<small>يوم</small>') + '</div>' +
         '<div class="what">' + esc(first.ar) + ' — ' + arDate(first.dl, true) + '</div></div>' +
         '<div class="ring" style="--p:' + p + '"><i>' + p + '%</i></div></div>' +
         '<div class="foot">📌 ' + esc(first.dlNote) + '</div></section>';
@@ -193,7 +193,7 @@
     var h = '<div class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="font-size:24px">' + esc(s.ar) + '</h2><div class="xs muted" style="direction:ltr;text-align:right">' + esc(s.en) + '</div></div>' + statusTag(s) + '</div>' +
       '<div class="divider"></div>' +
       '<div class="row between"><div><div class="xs muted">آخر موعد للتقديم</div><div style="font-family:var(--ff-d);font-weight:900;font-size:22px;margin-top:2px">' + arDate(s.dl, true) + '</div></div><div class="dl ' + d.c + '" style="min-width:70px"><b>' + (days(s.dl) < 0 ? '—' : days(s.dl)) + '</b><span>' + (days(s.dl) < 0 ? 'فات' : 'يوم فاضل') + '</span></div></div>' +
-      '<p class="xs muted" style="margin-top:8px">' + esc(s.dlNote) + '</p></div>';
+      '<p class="xs muted" style="margin-top:8px">' + esc(s.dlNote.replace('آخر موعد للتقديم','الموعد النهائي')) + '</p></div>';
 
     h += '<div class="card"><div class="notice ' + (s.status === 'open' ? 'info' : s.status === 'check' ? 'warn' : 'bad') + '"><span class="ico">' + (s.status === 'open' ? '✓' : s.status === 'check' ? '⚠️' : '✕') + '</span><div><b>ليه كده؟</b><br>' + esc(s.why) + '</div></div></div>';
 
@@ -223,7 +223,8 @@
     h += '<div class="tl" style="margin-top:18px">';
     dates.forEach(function (d) {
       var dd = parseD(d);
-      var cls = dd.getTime() === t.getTime() ? 'now' : dd < t ? 'past' : '';
+      var allDone = groups[d].every(function (x) { return !!S.plan[x.id]; });
+      var cls = dd.getTime() === t.getTime() ? 'now' : (dd < t ? (allDone ? 'past' : '') : '');
       h += '<div class="tl-day ' + cls + '"><div class="tl-date">' + arDate(d, true) + (cls === 'now' ? ' — النهاردة' : '') + '</div>';
       groups[d].forEach(function (p) {
         var done = !!S.plan[p.id];
@@ -259,6 +260,7 @@
       h += '</div>';
     });
 
+    h += '<div class="sec"><div class="card"><h3 style="font-size:17px;margin-bottom:8px">تثبيت التطبيق على الموبايل</h3><p class="small muted" style="line-height:1.8">افتح الرابط في كروم ← علامة ⋮ فوق يمين ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». بعدها بيفتح زي أي تطبيق ومن غير نت.</p></div></div>';
     h += '<div class="sec"><div class="card"><h3 style="font-size:17px;margin-bottom:8px">نسخة احتياطية</h3><p class="small muted" style="margin-bottom:12px">بياناتك محفوظة على الموبايل بس. صدّرها لو هتغيّر الجهاز.</p><div class="row" style="gap:8px"><button class="btn sm ghost" data-act="export">تصدير ملف</button><button class="btn sm ghost" data-act="import">استيراد</button></div></div></div>';
     view.innerHTML = h;
   }
@@ -427,6 +429,8 @@
     inp2.click();
   }
 
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveNow(); });
   if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
   route();
 })();

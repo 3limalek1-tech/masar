@@ -22,7 +22,7 @@ window.SCHOOLS = [
   eng:'مطلوب TOEFL/IELTS/Duolingo لو لغتك الأم مش إنجليزي أو مدرستك مش إنجليزي — حالتك غالباً محتاجة اختبار. محتاج تأكيد.',
   fee:'مجاني — مفيش رسوم تقديم',
   recs:'تقييمين من مدرسين + توصية الـcounselor + Secondary School Report',
-  extra:['بيغطي 100% من الاحتياج بمنح ومن غير قروض','first-year لو أكملت ترمين أو أقل في النهضة','قرار بحلول آخر مارس / أول أبريل','سؤال قصير اختياري 200–450 كلمة بيقوّي الطلب'],
+  extra:['بيغطي 100% من الاحتياج بمنح وشغل جزئي — مش قروض','first-year لو أكملت ترمين أو أقل في النهضة','قرار بحلول آخر مارس / أول أبريل','سؤال قصير اختياري 200–450 كلمة بيقوّي الطلب'],
   status:'open', why:'أسهل طريق ورقي: مفيش رسوم، وموعده 15 يناير، وبيغطي الاحتياج بمنح.',
   src:[{t:'المتطلبات والمواعيد',u:'https://www.grinnell.edu/admission/apply/first-year/requirements'},{t:'الطلاب الدوليون',u:'https://www.grinnell.edu/admission/apply/international'},{t:'المساعدة المالية',u:'https://www.grinnell.edu/admission/financial-aid/apply-aid/prospective-students'}]
 },
