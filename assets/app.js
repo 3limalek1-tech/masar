@@ -257,30 +257,47 @@
     var hasTest = (S.tests && (S.tests.sat || S.tests.act));
     var testReq = (s.id === 'harvard' || s.id === 'yale' || s.id === 'brown' || s.id === 'dartmouth');
     if (testReq && !hasTest) {
-      return { lo: 0, hi: 0, txt: '0%', f: 'الجامعة بتطلب SAT أو ACT إلزامي ومفيش نتيجة في ملفك → 0%', cls: 'bad' };
+      return { lo: 0, hi: 0, txt: '0%', cls: 'bad',
+        f: 'الجامعة بتطلب SAT أو ACT إلزامي، ومفيش نتيجة في ملفك → 0%. أي معامل تاني مش هيفرق.' };
     }
     var intl = (st.intlApps && st.intlAdm) ? st.intlAdm / st.intlApps * 100 : null;
-    var base, lo, hi, f;
-    if (intl != null) {
-      base = intl; lo = base; hi = base * 1.5;
-      f = r1(base) + '% قبول دوليين × 1.5 = ' + r1(hi) + '%';
-    } else if (st.acc != null) {
-      base = st.acc; lo = base * 0.5; hi = base;
-      f = 'نسبة القبول الكلية ' + r1(base) + '% × 0.5 = ' + r1(lo) + '% (الدولي عادة أصعب، ونسبة الدوليين مش منشورة فالمدى تحت الأساس)';
-    } else {
-      return { lo: null, hi: null, txt: 'مش متحقق', f: 'مفيش نسبة قبول منشورة نقدر نبني عليها', cls: 'gray' };
-    }
-    if (!st.needBlind) {
-      if (st.aidPct) {
-        lo = lo * st.aidPct / 100; hi = hi * st.aidPct / 100;
-        f += ' × ' + st.aidPct + '% (نسبة طلبة السنة الأولى اللي بياخدوا مساعدة) = ' + r1(lo) + '%–' + r1(hi) + '%';
-      } else {
-        f += ' — need-aware وطالب مساعدة كاملة، ونسبة المستفيدين مش منشورة، فالمدى ممكن يبقى أقل';
-      }
-    }
+    var base, steps = [], v;
+    if (intl != null) { base = intl; steps.push(r1(intl) + '% نسبة قبول الدوليين'); }
+    else if (st.acc != null) { base = st.acc * 0.5; steps.push(r1(st.acc) + '% نسبة القبول الكلية × 0.5 (الدولي عادة أصعب)'); }
+    else return { lo: null, hi: null, txt: 'مش متحقق', cls: 'gray', f: 'مفيش نسبة قبول منشورة نقدر نبني عليها.' };
+
+    v = base;
+
+    /* GPA factor — CDS C11 bands: 3.75+ is the top band */
+    var gpa = parseFloat((S.education || {}).gpa);
+    if (!isNaN(gpa) && gpa > 0) {
+      if (gpa >= 3.75) { v *= 1.2; steps.push('GPA ' + gpa.toFixed(2) + ' في أعلى شريحة الـCDS (3.75+) × 1.2'); }
+      else if (gpa >= 3.0) { v *= 1.0; steps.push('GPA ' + gpa.toFixed(2) + ' في الشريحة الوسطى × 1.0'); }
+      else { v *= 0.8; steps.push('GPA ' + gpa.toFixed(2) + ' تحت 3.00 × 0.8'); }
+    } else { steps.push('GPA مش متسجل في ملفك → مفيش معامل (×1.0)'); }
+
+    /* test factor */
+    if (hasTest) steps.push('عندك نتيجة اختبار → ×1.0');
+    else steps.push('test-optional ومن غير نتيجة → ×1.0 (مش عقوبة)');
+
+    /* aid factor */
+    if (st.needBlind) steps.push('need-blind للدوليين × 1.0');
+    else { v *= 0.6; steps.push('need-aware + منحة كاملة × 0.6'); }
+
+    /* activities factor */
+    var acts = (S.activities || []).filter(function (a) { return a.desc && a.desc.trim().length > 10; }).length;
+    var awards = (S.awards || []).filter(function (a) { return a.t; }).length;
+    if (!acts && !awards) { v *= 0.8; steps.push('مفيش أنشطة أو جوائز مسجّلة × 0.8'); }
+    else steps.push('أنشطة مسجّلة (' + acts + ') × 1.0');
+
+    var lo = v, hi = v * 1.5;
     var i = hi < 5 ? 0 : hi < 12 ? 1 : 2;
     var names = ['منخفض جداً', 'منخفض', 'ممكن'], clss = ['bad', 'warn', 'info'];
-    return { lo: r1(lo), hi: r1(hi), txt: r1(lo) + '% – ' + r1(hi) + '%', f: f, i: i, t: names[i], cls: clss[i] };
+    return {
+      lo: r1(lo), hi: r1(hi), txt: r1(lo) + '% – ' + r1(hi) + '%',
+      i: i, t: names[i], cls: clss[i],
+      f: steps.join(' × ') + ' = ' + r1(lo) + '% → المدى ' + r1(lo) + '%–' + r1(hi) + '% (الناتج × 1.5)'
+    };
   }
   function bandOf(s) {
     var st = (window.STATS || {})[s.id] || {};

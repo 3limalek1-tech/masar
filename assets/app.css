@@ -265,3 +265,4 @@ textarea.essay{min-height:340px;font-size:17px;line-height:2}
 .modal .p{font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:12px}
 .modal textarea{width:100%;min-height:300px;border-radius:16px;border:1.5px solid var(--line-2);padding:14px;font-size:13.5px;line-height:1.75;direction:ltr;text-align:left;background:var(--card);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .modal .acts{display:flex;gap:9px;margin-top:12px}
+.rnote{font-size:10.5px;color:#6B7391;margin-top:7px;line-height:1.6}
