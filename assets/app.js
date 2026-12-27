@@ -205,8 +205,18 @@
 
     h += '<div class="card"><h3 style="font-size:18px;margin-bottom:10px">المصدر الرسمي</h3>' + s.src.map(function (x) { return '<div class="item"><div class="grow small">' + esc(x.t) + '</div><a class="btn sm ghost" href="' + x.u + '" target="_blank" rel="noopener">افتح</a></div>'; }).join('') + '<p class="xs muted" style="margin-top:10px">آخر تحقق: ' + CHECKED + '</p></div>';
 
-    h += '<div class="card"><h3 style="font-size:18px;margin-bottom:10px">حالة طلبك</h3>' + appStatus(s.id) + '</div>';
+    h += '<div class="card"><h3 style="font-size:18px;margin-bottom:10px">حالة طلبك</h3>' + appStatus(s.id) + schoolChecks(s.id) + '</div>';
     view.innerHTML = h;
+  }
+  var SCHECK = [['app','الطلب اتبعت'],['fee','الرسوم/الإعفاء'],['recs','التوصيات'],['eng','اختبار الإنجليزي'],['aid','ملف المساعدة']];
+  function schoolChecks(id) {
+    var st = (S.schools && S.schools[id]) || {};
+    var ck = st.ck || {};
+    return '<div class="divider"></div><div class="xs muted" style="margin-bottom:8px">تشيك ليست الجامعة دي</div>' +
+      SCHECK.map(function (x) {
+        var on = !!ck[x[0]];
+        return '<div class="instep" data-act="scheck" data-id="' + id + '" data-k="' + x[0] + '"><span class="pillnum">' + (on ? '✓' : '○') + '</span><span class="grow small" style="' + (on ? 'color:var(--muted);text-decoration:line-through' : '') + '">' + x[1] + '</span></div>';
+      }).join('');
   }
   function kv(k, v) { return '<div style="padding:11px 0;border-bottom:1px solid var(--line)"><div class="xs muted">' + esc(k) + '</div><div class="small" style="margin-top:3px;line-height:1.7">' + esc(v) + '</div></div>'; }
   function appStatus(id) {
@@ -390,6 +400,14 @@
     if (act === 'toggle') { S.plan[t.dataset.id] = !S.plan[t.dataset.id]; save(); route(); }
     else if (act === 'filter') { filter = t.dataset.k; schools(); }
     else if (act === 'appstate') { S.schools = S.schools || {}; S.schools[t.dataset.id] = { state: t.dataset.k }; save(); schoolDetail(t.dataset.id); }
+    else if (act === 'scheck') {
+      S.schools = S.schools || {};
+      var sid = t.dataset.id;
+      S.schools[sid] = S.schools[sid] || {};
+      S.schools[sid].ck = S.schools[sid].ck || {};
+      S.schools[sid].ck[t.dataset.k] = !S.schools[sid].ck[t.dataset.k];
+      save(); schoolDetail(sid);
+    }
     else if (act === 'doctoggle') { S.docs[t.dataset.id] = !S.docs[t.dataset.id]; save(); docs(); }
     else if (act === 'recadd') { var n = prompt('اسم الموصّي:'); if (n) { S.recs.push({ name: n, role: '', subject: '', state: 'asked' }); save(); docs(); } }
     else if (act === 'recdel') { S.recs.splice(+t.dataset.i, 1); save(); docs(); }
