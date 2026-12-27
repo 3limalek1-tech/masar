@@ -654,7 +654,9 @@
     var txt = aiText(kind, id);
     var m = document.createElement('div');
     m.className = 'modal';
+    var empty = !(S.profile.name || S.education.gpa || S.tests.sat);
     m.innerHTML = '<div class="inner"><h3>برومبت جاهز للـAI</h3><p class="p">انسخ النص ده والصقه في أي AI عندك (ChatGPT أو Claude أو Copilot). التطبيق مش بيكلم أي خدمة ومفيش أي مفتاح في الكود — انت اللي بتنقل النص.</p>' +
+      (empty ? '<div class="notice warn" style="margin-bottom:10px"><span class="ico">' + SVG.alert + '</span><div>ملفك لسه فاضي، فالبرومبت هيكون عام. املأ اسمك وGPA ومدرستك الأول من تاب «ملفي» عشان الـAI يرد عليك أنت مش على أي حد.</div></div>' : '') +
       '<textarea readonly id="aiBox"></textarea><div class="acts"><button class="btn grow" id="aiCopy">انسخ البرومبت</button><button class="btn ghost" id="aiClose">قفل</button></div></div>';
     document.body.appendChild(m);
     document.getElementById('aiBox').value = txt;
