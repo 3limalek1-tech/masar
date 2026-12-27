@@ -187,6 +187,7 @@
     list.forEach(function (s) { counts[s.status]++; });
     var h = '<div class="chips">' +
       chip('all', 'الكل (' + counts.all + ')') + chip('open', 'متاح (' + counts.open + ')') + chip('check', 'بشرط (' + counts.check + ')') + chip('blocked', 'مقفول (' + counts.blocked + ')') + '</div>';
+    h += '<div class="aibar" style="margin-bottom:14px"><div class="t">محتار تختار أنهي جامعات؟ برومبت جاهز فيه ملفك وقايمة الجامعات.</div><button data-act="ai" data-kind="chances">اسأل AI</button></div>';
     h += '<div class="notice info" style="margin:4px 0 14px"><span class="ico">✓</span><div>كل موعد ومعلومة هنا اتقرأ من الصفحة الرسمية للجامعة في <b>' + CHECKED + '</b>. اللي مش متأكد منه مكتوب عليه «محتاج تأكيد» — مش مخترع.</div></div>';
     var shown = list.filter(function (s) { return filter === 'all' || s.status === filter; });
     shown.forEach(function (s) { h += schoolCard(s); });
@@ -249,45 +250,53 @@
 
 
   /* ---------- chances ---------- */
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function rangeOf(s) {
+    var st = (window.STATS || {})[s.id] || {};
+    var hasTest = (S.tests && (S.tests.sat || S.tests.act));
+    var testReq = (s.id === 'harvard' || s.id === 'yale' || s.id === 'brown' || s.id === 'dartmouth');
+    if (testReq && !hasTest) {
+      return { lo: 0, hi: 0, txt: '0%', f: 'الجامعة بتطلب SAT أو ACT إلزامي ومفيش نتيجة في ملفك → 0%', cls: 'bad' };
+    }
+    var intl = (st.intlApps && st.intlAdm) ? st.intlAdm / st.intlApps * 100 : null;
+    var base, lo, hi, f;
+    if (intl != null) {
+      base = intl; lo = base; hi = base * 1.5;
+      f = r1(base) + '% قبول دوليين × 1.5 = ' + r1(hi) + '%';
+    } else if (st.acc != null) {
+      base = st.acc; lo = base * 0.5; hi = base;
+      f = 'نسبة القبول الكلية ' + r1(base) + '% × 0.5 = ' + r1(lo) + '% (الدولي عادة أصعب، ونسبة الدوليين مش منشورة فالمدى تحت الأساس)';
+    } else {
+      return { lo: null, hi: null, txt: 'مش متحقق', f: 'مفيش نسبة قبول منشورة نقدر نبني عليها', cls: 'gray' };
+    }
+    if (!st.needBlind) {
+      if (st.aidPct) {
+        lo = lo * st.aidPct / 100; hi = hi * st.aidPct / 100;
+        f += ' × ' + st.aidPct + '% (نسبة طلبة السنة الأولى اللي بياخدوا مساعدة) = ' + r1(lo) + '%–' + r1(hi) + '%';
+      } else {
+        f += ' — need-aware وطالب مساعدة كاملة، ونسبة المستفيدين مش منشورة، فالمدى ممكن يبقى أقل';
+      }
+    }
+    var i = hi < 5 ? 0 : hi < 12 ? 1 : 2;
+    var names = ['منخفض جداً', 'منخفض', 'ممكن'], clss = ['bad', 'warn', 'info'];
+    return { lo: r1(lo), hi: r1(hi), txt: r1(lo) + '% – ' + r1(hi) + '%', f: f, i: i, t: names[i], cls: clss[i] };
+  }
   function bandOf(s) {
     var st = (window.STATS || {})[s.id] || {};
     if (s.status === 'blocked') return { i: -1, t: 'مقفول دلوقتي', cls: 'bad', why: s.why };
+    var r = rangeOf(s);
     var notes = [];
-    var rate = null, src = '';
-    if (st.intlApps && st.intlAdm) { rate = st.intlAdm / st.intlApps * 100; src = 'قبول الدوليين'; }
-    else if (st.acc != null) { rate = st.acc; src = 'نسبة القبول الكلية (مفيش رقم للدوليين منشور)'; }
-
-    var i;
-    if (rate == null) { i = 0; notes.push('مفيش رقم منشور نقدر نبني عليه — بنفترض الأصعب.'); }
-    else if (rate < 5) i = 0;
-    else if (rate < 12) i = 1;
-    else if (rate < 25) i = 2;
-    else i = 2;
-    if (rate != null) notes.push('الرقم اللي بنى عليه: ' + src + ' = ' + (Math.round(rate * 10) / 10) + '%.');
-
-    if (!st.needBlind) { i = Math.max(0, i - 1); notes.push('need-aware: طلب مساعدة كاملة بيقلل فرصك مقارنة بطلبة مش طالبين.'); }
-    else notes.push('need-blind للدوليين: طلب المساعدة مش بيقلل فرصك — بس المنافسة نفسها على عدد أماكن صغير.');
-
+    if (r.lo == null) notes.push('مفيش رقم منشور نقدر نبني عليه.');
+    if (st.needBlind) notes.push('need-blind للدوليين: طلب المساعدة مش بيقلل فرصك — بس الأماكن قليلة.');
+    else notes.push('need-aware: طلب مساعدة كاملة بيقلل فرصك مقارنة بطلبة مش طالبين.');
     var hasTest = (S.tests && (S.tests.sat || S.tests.act));
-    if (s.id === 'harvard' || s.id === 'yale' || s.id === 'brown' || s.id === 'dartmouth') {
-      if (!hasTest) { i = 0; notes.push('بتطلب SAT أو ACT إلزامي، ومفيش نتيجة في ملفك — الطلب نفسه ناقص.'); }
-    } else if (!hasTest) {
-      notes.push('بتقبل من غير SAT/ACT، فمفيش اختبار بيشتغل لصالحك — الملف كله على GPA والمقال والتوصيات.');
-    }
-
+    if (!hasTest && !(s.id === 'harvard' || s.id === 'yale' || s.id === 'brown' || s.id === 'dartmouth')) notes.push('بتقبل من غير SAT/ACT — فمفيش اختبار بيشتغل لصالحك.');
     var gpa = parseFloat((S.education || {}).gpa);
-    if (gpa >= 3.8) notes.push('GPA ' + gpa.toFixed(2) + ' ده أقوى حاجة في ملفك — لازم يبان في الـtranscript الرسمي.');
-    else if (gpa) notes.push('GPA ' + gpa.toFixed(2) + ' متوسط للجامعات دي — محتاج حاجة تانية تشيل الملف.');
-
-    if (s.id === 'williams' || s.id === 'pomona' || s.id === 'princeton') notes.push('لسه لازم تأكد إنك بتقدّم first-year مش transfer — لو transfer، الحساب بيتغير تمامًا.');
-    if (s.id === 'grinnell') notes.push('مفيش رسوم تقديم، وبيغطي 100% من الاحتياج — أقل واحدة تعقيدًا في الورق.');
-    if (s.id === 'amherst') notes.push('أمهرست أقرب حاجة لملفك: need-blind + تغطية كاملة + بتقبل طالب جديد مع تسجيلك في النهضة.');
-    if (s.id === 'reed' || s.id === 'carleton' || s.id === 'swarthmore') notes.push('المساعدة للtransfer الدولي محدودة أو مقفولة — دي أكبر عقبة مش النسبة.');
-
-    i = Math.max(0, Math.min(2, i));
-    var names = ['منخفض جداً', 'منخفض', 'ممكن'];
-    var clss = ['bad', 'warn', 'info'];
-    return { i: i, t: names[i], cls: clss[i], why: notes.join(' ') };
+    if (gpa >= 3.8) notes.push('GPA ' + gpa.toFixed(2) + ' أقوى حاجة في ملفك.');
+    if (s.id === 'williams' || s.id === 'pomona' || s.id === 'princeton') notes.push('لسه لازم تأكد إنك first-year مش transfer.');
+    if (s.id === 'reed' || s.id === 'carleton' || s.id === 'swarthmore') notes.push('المساعدة للtransfer الدولي محدودة أو مقفولة — دي العقبة الأكبر.');
+    if (s.id === 'amherst') notes.push('أمهرست أقرب حاجة لملفك: need-blind + تغطية كاملة + بتقبل طالب جديد.');
+    return { i: r.i == null ? 0 : r.i, t: r.t || 'منخفض جداً', cls: r.cls || 'bad', why: notes.join(' ') };
   }
   function chances() {
     var list = SCHOOLS.slice().sort(function (a, b) {
@@ -306,6 +315,7 @@
       '<a class="btn sm ghost" href="#/profile">عدّل</a></div>' +
       '<p class="xs muted" style="margin-top:10px">أي تعديل في بياناتك بيغيّر التصنيف على طول.</p></div>';
 
+    h += '<div class="aibar"><div class="t">عايز رأي تاني في خطتك؟ ابني برومبت جاهز فيه بياناتك وأرقام الجامعات، والصقه في أي AI.</div><button data-act="ai" data-kind="chances">اسأل AI</button></div>';
     h += '<div class="notice warn" style="margin:14px 0"><span class="ico">' + SVG.alert + '</span><div><b>اقرأ ده قبل أي رقم</b><br>دي مقارنة بأرقام منشورة رسميًا — مش نسبة قبول شخصية. محدش يقدر يحسب نسبة قبول لفرد. الأرقام بتوصف حجم المنافسة، مش فرصتك أنت.</div></div>';
 
     h += '<p class="small" style="margin:2px 2px 14px;line-height:1.75;color:var(--ink-2)"><b>الخلاصة:</b> مع مساعدة كاملة وبدون اختبار، المنافسة في الجامعات دي على عدد أماكن صغير جدًا. الفرق بين «منخفض» و«منخفض جدًا» مش كبير — القرار الحقيقي هو: أنهي 5 هتقدّم لهم بأقوى مقال وتوصيات، مش 12 طلب ناقص.</p>';
@@ -316,6 +326,7 @@
         '<div class="row between" style="align-items:flex-start"><div class="row" style="gap:11px"><div class="mono' + mc + '" style="width:42px;height:42px;font-size:18px">' + esc(s.en.charAt(0)) + '</div>' +
         '<div><div style="font-family:var(--ff-d);font-weight:800;font-size:18px">' + esc(s.ar) + '</div><div class="xs muted">' + arDate(s.dl) + ' — ' + (days(s.dl) < 0 ? 'فات' : days(s.dl) + ' يوم') + '</div></div></div>' +
         '<span class="tag ' + b.cls + '">' + esc(b.t) + '</span></div>' +
+        (function(){ var r = rangeOf(s); return '<div class="rangebox"><div class="row between" style="align-items:baseline"><div><div class="rlabel">مدى تقديري</div><div class="rnum">' + esc(r.txt) + '</div></div><div class="rx">تقدير</div></div><div class="rformula">' + esc(r.f) + '</div></div>'; })() +
         '<div class="numgrid">' +
           numCell('نسبة القبول', st.acc == null ? 'مش متحقق' : st.acc + '%') +
           numCell('قبول الدوليين', (st.intlApps && st.intlAdm) ? (Math.round(st.intlAdm / st.intlApps * 1000) / 10) + '%' : 'مش منشور') +
@@ -330,7 +341,7 @@
           numCell('ملتحقين', st.enr ? fmt(st.enr) : 'مش منشور') +
         '</div>' +
         '<p class="small" style="margin-top:12px;line-height:1.75;color:var(--ink-2)">' + esc(b.why) + '</p>' +
-        '<p class="xs muted" style="margin-top:8px">مقارنة بأرقام منشورة، مش نسبة قبول شخصية.</p>' +
+        '<p class="xs muted" style="margin-top:8px">مدى تقديري من أرقام منشورة — مش وعد ولا نسبة شخصية.</p>' +
         '<div class="row" style="gap:8px;margin-top:10px"><a class="btn sm ghost" href="#/school/' + s.id + '">تفاصيل الجامعة</a>' + (st.cds ? '<a class="btn sm ghost" href="' + st.cds + '" target="_blank" rel="noopener">الـCDS</a>' : '') + '</div>' +
       '</div>';
     });
@@ -506,6 +517,7 @@
     var w = words(c.text);
     barTitle.textContent = 'المقال الشخصي'; barSub.textContent = 'برومبت ' + p.id;
     var h = '<div class="card"><div class="xs muted">البرومبت المختار</div><p class="small" style="margin-top:6px;line-height:1.7">' + esc(p.ar) + '</p></div>';
+    h += '<div class="aibar" style="margin-bottom:12px"><div class="t">مسودتك محتاجة رأي؟ برومبت فيه البرومبت ومسودتك وملفك.</div><button data-act="ai" data-kind="essay">اسأل AI</button></div>';
     h += '<div class="card"><textarea class="input essay" id="essayBox" data-path="essays.common.text" placeholder="اكتب هنا... أول مسودة مش لازم تكون حلوة.">' + esc(c.text) + '</textarea>' +
       '<div class="counter' + (w > 650 ? ' over' : '') + '"><span>كلمات</span><b id="wc">' + w + '/650</b></div></div>';
     h += '<div class="card"><h3 style="font-size:17px;margin-bottom:8px">أسئلة تراجع بيها</h3><ul class="small" style="line-height:1.9;color:var(--ink2)">' + p.q.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></div>';
@@ -538,6 +550,7 @@
     else if (act === 'listdel') { S[t.dataset.key].splice(+t.dataset.i, 1); save(); profile(); }
     else if (act === 'pickprompt') { S.essays.common.prompt = +t.dataset.id; save(); write(); }
     else if (act === 'openessay') { location.hash = '#/essay/common'; }
+    else if (act === 'ai') { openAI(t.dataset.kind, t.dataset.id); }
     else if (act === 'export') { exportFile(); }
     else if (act === 'import') { importFile(); }
   });
@@ -578,6 +591,84 @@
 
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveNow(); });
+
+
+  /* ---------- ask AI (copy prompt only — no API, no keys) ---------- */
+  function profileLine() {
+    var p = S.profile || {}, e = S.education || {}, t = S.tests || {};
+    return 'Name: ' + (p.name || '[not set]') +
+      ' | Country: ' + (p.country || 'Egypt') +
+      ' | High school: ' + (e.school || '[not set]') + ' (' + (e.diploma || '') + ', graduated ' + (e.grad || '') + ')' +
+      ' | GPA: ' + (e.gpa || '[not set]') + '/' + (e.scale || '4.0') +
+      ' | Current university: ' + (e.uni || 'none') +
+      ' | SAT: ' + (t.sat || 'none') + ' | ACT: ' + (t.act || 'none') +
+      ' | English test: ' + (t.engType ? (t.engType + ' ' + (t.engScore || '')) : 'none') +
+      ' | Financial need: full ride required (family cannot pay)' +
+      ' | Target: Fall 2027 first-year, Regular Decision January 2027';
+  }
+  function aiText(kind, id) {
+    var head = 'You are helping a 19-year-old Egyptian student with his US university applications (Fall 2027, Regular Decision).\n' +
+      'STUDENT PROFILE: ' + profileLine() + '\n\n' +
+      'IMPORTANT RULES FOR YOUR ANSWER:\n' +
+      '- Reply in Egyptian colloquial Arabic (عامية مصرية). Simple, direct, no filler.\n' +
+      '- Never promise or guarantee admission, and never state a personal admission probability. If you mention odds, say they cannot be calculated for an individual.\n' +
+      '- Use only the data below. If something is missing, say "مش معروف" instead of inventing it.\n' +
+      '- Be concrete: give steps, wording, and priorities, not general advice.\n\n';
+    if (kind === 'chances') {
+      var rows = SCHOOLS.filter(function (s) { return s.status !== 'blocked'; }).map(function (s) {
+        var st = (window.STATS || {})[s.id] || {}, r = rangeOf(s);
+        return '- ' + s.en + ' (deadline ' + s.dl + '): published acceptance ' + (st.acc == null ? 'not published' : st.acc + '%') +
+          (st.intlApps && st.intlAdm ? ', international ' + (Math.round(st.intlAdm / st.intlApps * 1000) / 10) + '%' : ', international rate not published') +
+          ', need-blind for internationals: ' + (st.needBlind === true ? 'yes' : st.needBlind === false ? 'no' : 'unknown') +
+          ', meets full need: ' + (st.fullNeed ? 'yes' : 'unknown') +
+          ', my estimated range from published data: ' + r.txt;
+      }).join('\n');
+      return head + 'TASK: I have 5 weeks of work and limited time. Given the schools below and my profile, tell me:\n' +
+        '1) Which 5 schools should I actually apply to, in priority order, and why.\n' +
+        '2) For each, the 3 things that would move my file most in the next 10 days.\n' +
+        '3) What I should NOT waste time on.\n' +
+        '4) A realistic Plan B if no full-aid offer arrives.\n\nSCHOOLS:\n' + rows;
+    }
+    if (kind === 'school') {
+      var s2 = SCHOOLS.filter(function (x) { return x.id === id; })[0] || SCHOOLS[0];
+      var st2 = (window.STATS || {})[s2.id] || {}, r2 = rangeOf(s2);
+      return head + 'TASK: Review my fit for ' + s2.en + ' and tell me exactly what to fix before the deadline.\n\n' +
+        'SCHOOL DATA (from official pages, verified 27-28 Dec 2026):\n' +
+        '- Deadline: ' + s2.dl + ' (' + s2.dlNote + ')\n' +
+        '- Tests: ' + s2.tests + '\n- English test: ' + s2.eng + '\n- Fee: ' + s2.fee + '\n- Recommendations: ' + s2.recs + '\n' +
+        '- Financial aid: ' + s2.aidNote + '\n- Notes: ' + s2.extra.join('; ') + '\n' +
+        '- Published acceptance rate: ' + (st2.acc == null ? 'not published' : st2.acc + '%') + ' | estimated range: ' + r2.txt + ' (' + r2.f + ')\n\n' +
+        'Give me: (1) the 5 strongest points in my file for this school, (2) the 3 weakest, (3) what to change in my essays/activities for THIS school, (4) one honest sentence about how realistic this is.';
+    }
+    var c = S.essays.common, pr = PROMPTS.filter(function (x) { return x.id === c.prompt; })[0] || PROMPTS[0];
+    var draft = (c.text || '').trim();
+    return head + 'TASK: Help me with my Common App personal essay.\n\n' +
+      'CHOSEN PROMPT (' + pr.id + '): ' + pr.en + '\n\n' +
+      'MY DRAFT (' + (draft ? draft.split(/\s+/).length + ' words' : 'empty') + '):\n' + (draft || '[no draft yet]') + '\n\n' +
+      'Give me: (1) if the draft exists, the 3 biggest problems and how to fix each with a concrete example from my own material; if empty, 3 possible angles from my real life (I built three working web apps alone: Sakina, Nagham, Rasikh; I study CS at a private Egyptian university; American diploma; I want theoretical physics and math).\n' +
+      '(2) A first sentence that would make an admissions officer keep reading.\n' +
+      '(3) What NOT to write. Keep it under 650 words when I rewrite.';
+  }
+  function openAI(kind, id) {
+    var txt = aiText(kind, id);
+    var m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = '<div class="inner"><h3>برومبت جاهز للـAI</h3><p class="p">انسخ النص ده والصقه في أي AI عندك (ChatGPT أو Claude أو Copilot). التطبيق مش بيكلم أي خدمة ومفيش أي مفتاح في الكود — انت اللي بتنقل النص.</p>' +
+      '<textarea readonly id="aiBox"></textarea><div class="acts"><button class="btn grow" id="aiCopy">انسخ البرومبت</button><button class="btn ghost" id="aiClose">قفل</button></div></div>';
+    document.body.appendChild(m);
+    document.getElementById('aiBox').value = txt;
+    requestAnimationFrame(function () { m.classList.add('show'); });
+    function close() { m.classList.remove('show'); setTimeout(function () { m.remove(); }, 220); }
+    document.getElementById('aiClose').onclick = close;
+    m.addEventListener('click', function (e) { if (e.target === m) close(); });
+    document.getElementById('aiCopy').onclick = function () {
+      var box = document.getElementById('aiBox');
+      box.select(); box.setSelectionRange(0, 999999);
+      var done = function () { toast('اتنسخ ✓'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { try { document.execCommand('copy'); done(); } catch (e) { toast('اختار النص وانسخه يدوي'); } });
+      else { try { document.execCommand('copy'); done(); } catch (e) { toast('اختار النص وانسخه يدوي'); } }
+    };
+  }
 
   /* ---------- swipe between tabs ---------- */
   (function () {
