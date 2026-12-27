@@ -47,6 +47,16 @@
   }
   function saveNow() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
 
+
+  var SVG = {
+    pin: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17H2.5z"/><path d="M12 9v5M12 17.2v.2"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5 17.5 10.5"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+  };
+
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
   function parseD(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -78,21 +88,22 @@
   }
 
   /* ---------- router ---------- */
-  var TITLES = { home: ['مسار', 'التقديم للجامعات الأمريكية — خريف 2027'], plan: ['الخطة', 'من النهاردة لحد آخر موعد'], schools: ['الجامعات', 'كل رقم من الصفحة الرسمية'], profile: ['ملفي', 'البيانات والأنشطة والجوائز'], write: ['الكتابة', 'المقال والمسودات'], docs: ['المستندات', 'التوصيات والورق والفلوس'], advice: ['نصيحة صادقة', 'مبني على ملفك أنت'], essay: ['المقال', ''], school: ['', ''] };
+  var TITLES = { home: ['مسار', 'التقديم للجامعات الأمريكية — خريف 2027'], plan: ['الخطة', 'من النهاردة لحد آخر موعد'], schools: ['الجامعات', 'كل رقم من الصفحة الرسمية'], chances: ['تقديري', 'مقارنة بأرقام منشورة — مش نسبة شخصية'], profile: ['ملفي', 'البيانات والأنشطة والجوائز'], write: ['الكتابة', 'المقال والمسودات'], docs: ['المستندات', 'التوصيات والورق والفلوس'], advice: ['نصيحة صادقة', 'مبني على ملفك أنت'], essay: ['المقال', ''], school: ['', ''] };
 
   function route() {
     var h = (location.hash || '#/home').replace(/^#\/?/, '');
     var parts = h.split('/');
     var page = parts[0] || 'home';
     var id = parts[1] || '';
-    document.querySelectorAll('.tabbar a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === page || (page === 'school' && a.dataset.tab === 'schools') || (page === 'essay' && a.dataset.tab === 'write')); });
-    backBtn.hidden = !(page === 'school' || page === 'essay' || page === 'advice');
+    setTabs(page);
+    backBtn.hidden = !(page === 'school' || page === 'essay' || page === 'advice' || page === 'chances');
     var t = TITLES[page] || TITLES.home;
     barTitle.textContent = t[0]; barSub.textContent = t[1];
     window.scrollTo(0, 0);
     if (page === 'home') home();
     else if (page === 'plan') plan();
     else if (page === 'schools') schools();
+    else if (page === 'chances') chances();
     else if (page === 'school') schoolDetail(id);
     else if (page === 'profile') profile();
     else if (page === 'write') write();
@@ -100,6 +111,17 @@
     else if (page === 'docs') docs();
     else if (page === 'advice') advice();
   }
+  function setTabs(page) {
+    var map = { home:'home', plan:'plan', schools:'schools', school:'schools', chances:'schools', profile:'profile', write:'write', essay:'write', docs:'docs', advice:'home' };
+    var want = map[page] || 'home';
+    var links = document.querySelectorAll('.tabbar a');
+    for (var i = 0; i < links.length; i++) {
+      var on = links[i].getAttribute('data-tab') === want;
+      links[i].classList.toggle('on', on);
+      links[i].setAttribute('aria-current', on ? 'page' : 'false');
+    }
+  }
+  window.addEventListener('pageshow', function () { setTabs((location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] || 'home'); });
   window.addEventListener('hashchange', route);
   backBtn.addEventListener('click', function () { history.length > 1 ? history.back() : (location.hash = '#/home'); });
 
@@ -123,8 +145,8 @@
         '<div class="row between" style="align-items:flex-end">' +
         '<div><div class="num">' + (days(first.dl) <= 0 ? 'اليوم' : days(first.dl) + '<small>يوم</small>') + '</div>' +
         '<div class="what">' + esc(first.ar) + ' — ' + arDate(first.dl, true) + '</div></div>' +
-        '<div class="ring" style="--p:' + p + '"><i>' + p + '%</i></div></div>' +
-        '<div class="foot">📌 ' + esc(first.dlNote) + '</div></section>';
+        '<div style="text-align:center"><div class="ring" style="--p:' + p + '"><i>' + p + '%</i></div><div class="ringcap">إنجاز ملفك</div></div></div>' +
+        '<div class="foot">' + SVG.pin + ' ' + esc(first.dlNote) + '</div></section>';
     }
     h += '<div class="stats">' +
       '<div class="stat"><b>' + nd.length + '</b><span>جامعة لسه ينفع تقدم لها</span></div>' +
@@ -163,7 +185,8 @@
     var list = SCHOOLS.slice().sort(function (a, b) { return parseD(a.dl) - parseD(b.dl); });
     var counts = { all: list.length, open: 0, check: 0, blocked: 0 };
     list.forEach(function (s) { counts[s.status]++; });
-    var h = '<div class="chips">' +
+    var h = '<div class="row" style="gap:8px;margin-bottom:12px"><a class="btn sm soft" href="#/chances" style="flex:1">' + SVG.chart + ' تقديري لكل جامعة</a></div>';
+    h += '<div class="chips">' +
       chip('all', 'الكل (' + counts.all + ')') + chip('open', 'متاح (' + counts.open + ')') + chip('check', 'بشرط (' + counts.check + ')') + chip('blocked', 'مقفول (' + counts.blocked + ')') + '</div>';
     h += '<div class="notice info" style="margin:4px 0 14px"><span class="ico">✓</span><div>كل موعد ومعلومة هنا اتقرأ من الصفحة الرسمية للجامعة في <b>' + CHECKED + '</b>. اللي مش متأكد منه مكتوب عليه «محتاج تأكيد» — مش مخترع.</div></div>';
     var shown = list.filter(function (s) { return filter === 'all' || s.status === filter; });
@@ -225,6 +248,72 @@
     return '<div class="chips" style="padding-bottom:0">' + opts.map(function (o) { return '<button class="chip' + ((st.state || 'none') === o[0] ? ' on' : '') + '" data-act="appstate" data-id="' + id + '" data-k="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
 
+
+  /* ---------- chances ---------- */
+  function bandOf(s) {
+    var st = (window.STATS || {})[s.id] || {};
+    if (s.status === 'blocked') return { i: -1, t: 'مقفول دلوقتي', cls: 'bad', why: s.why };
+    var i;
+    if (st.acc == null) i = 1;
+    else if (st.acc < 6) i = 0;
+    else if (st.acc < 12) i = 1;
+    else if (st.acc < 25) i = 2;
+    else i = 3;
+    var notes = [];
+    if (st.needBlind) { i = Math.min(3, i + 1); notes.push('need-blind للطلاب الدوليين: القدرة على الدفع مش بتُحسب ضدك.'); }
+    else { i = Math.max(0, i - 1); notes.push('need-aware: طلب مساعدة كاملة بيقلل فرصك مقارنة بطلبة مش طالبين مساعدة.'); }
+    if (s.id === 'williams' || s.id === 'pomona' || s.id === 'princeton') notes.push('لسه لازم تأكد إنك بتقدّم first-year مش transfer — لو transfer، الحساب كله بيتغير.');
+    if (s.id === 'grinnell') notes.push('مفيش رسوم تقديم، وبيغطي 100% من الاحتياج بمنح وشغل جزئي.');
+    if (s.id === 'amherst') notes.push('أقوى مزيج: need-blind + تغطية كاملة + بيقبل طالب جديد مع تسجيلك في النهضة.');
+    var names = ['منخفض جداً', 'منخفض', 'ممكن', 'أقرب للاحتمال'];
+    var clss = ['bad', 'warn', 'info', 'ok'];
+    return { i: i, t: names[i], cls: clss[i], why: notes.join(' ') };
+  }
+  function chances() {
+    var list = SCHOOLS.slice().sort(function (a, b) {
+      var A = bandOf(a), B = bandOf(b);
+      if ((A.i < 0) !== (B.i < 0)) return A.i < 0 ? 1 : -1;
+      if (A.i !== B.i) return B.i - A.i;
+      return parseD(a.dl) - parseD(b.dl);
+    });
+    var pr = S.profile || {}, ed = S.education || {}, ts = S.tests || {};
+    var h = '<div class="card"><div class="row between"><div class="grow"><div class="xs muted">ملفك اللي التقدير مبني عليه</div>' +
+      '<div class="row wrap" style="gap:6px;margin-top:8px">' +
+      '<span class="tag gray">GPA ' + esc(ed.gpa || '—') + '</span>' +
+      '<span class="tag ' + (ts.sat || ts.act ? 'info' : 'warn') + '">' + (ts.sat ? 'SAT ' + esc(ts.sat) : ts.act ? 'ACT ' + esc(ts.act) : 'مفيش SAT/ACT') + '</span>' +
+      '<span class="tag info">' + (ed.uni ? 'طالب في جامعة' : 'من غير تسجيل جامعي') + '</span>' +
+      '<span class="tag info">طالب مساعدة كاملة</span></div></div>' +
+      '<a class="btn sm ghost" href="#/profile">عدّل</a></div>' +
+      '<p class="xs muted" style="margin-top:10px">أي تعديل في بياناتك بيغيّر التصنيف على طول.</p></div>';
+
+    h += '<div class="notice warn" style="margin:14px 0"><span class="ico">' + SVG.alert + '</span><div><b>اقرأ ده قبل أي رقم</b><br>دي مقارنة بأرقام منشورة رسميًا — مش نسبة قبول شخصية. محدش يقدر يحسب نسبة قبول لفرد. الأرقام بتوصف حجم المنافسة، مش فرصتك أنت.</div></div>';
+
+    list.forEach(function (s) {
+      var b = bandOf(s), st = (window.STATS || {})[s.id] || {};
+      var mc = s.status === 'open' ? '' : s.status === 'check' ? ' g' : ' r';
+      h += '<div class="card" style="margin-bottom:12px">' +
+        '<div class="row between" style="align-items:flex-start"><div class="row" style="gap:11px"><div class="mono' + mc + '" style="width:42px;height:42px;font-size:18px">' + esc(s.en.charAt(0)) + '</div>' +
+        '<div><div style="font-family:var(--ff-d);font-weight:800;font-size:18px">' + esc(s.ar) + '</div><div class="xs muted">' + arDate(s.dl) + ' — ' + (days(s.dl) < 0 ? 'فات' : days(s.dl) + ' يوم') + '</div></div></div>' +
+        '<span class="tag ' + b.cls + '">' + esc(b.t) + '</span></div>' +
+        '<div class="numgrid">' +
+          numCell('نسبة القبول', st.acc == null ? 'مش منشور' : st.acc + '%') +
+          numCell('قبول الدوليين', st.intlAcc == null ? 'مش منشور' : st.intlAcc + '%') +
+          numCell('need-blind', st.needBlind ? 'نعم' : 'لأ') +
+          numCell('تغطية الاحتياج', st.fullNeed ? '100%' : 'مش مؤكد') +
+        '</div>' +
+        '<p class="small" style="margin-top:12px;line-height:1.75;color:var(--ink-2)">' + esc(b.why) + '</p>' +
+        '<p class="xs muted" style="margin-top:8px">مقارنة بأرقام منشورة، مش نسبة قبول شخصية.</p>' +
+        '<div class="row" style="gap:8px;margin-top:10px"><a class="btn sm ghost" href="#/school/' + s.id + '">تفاصيل الجامعة</a>' + (st.cds ? '<a class="btn sm ghost" href="' + st.cds + '" target="_blank" rel="noopener">الـCDS</a>' : '') + '</div>' +
+      '</div>';
+    });
+
+    h += '<div class="card"><h3 style="font-size:16px;margin-bottom:8px">مصدر الأرقام</h3><p class="xs muted" style="line-height:1.8">' + esc((window.STATS_META || {}).cycle || '') + ' — آخر تحقق ' + esc((window.STATS_META || {}).checked || '') + '.<br>' + esc((window.STATS_META || {}).note || '') + '<br>' + esc((window.STATS_META || {}).aidNote || '') + '</p></div>';
+    view.innerHTML = h;
+  }
+  function numCell(k, v) {
+    return '<div class="numcell"><b>' + esc(v) + '</b><span>' + esc(k) + '</span></div>';
+  }
+
   /* ---------- plan ---------- */
   function plan() {
     var h = '<div class="card"><div class="row between"><div><b style="font-size:17px">التقدم</b><div class="xs muted" style="margin-top:2px">' + planDone() + ' من ' + PLAN.length + ' خطوة</div></div><div style="font-family:var(--ff-d);font-weight:900;font-size:26px;color:var(--accent)">' + Math.round(planDone() / PLAN.length * 100) + '%</div></div><div class="bar" style="margin-top:12px"><i style="width:' + Math.round(planDone() / PLAN.length * 100) + '%"></i></div></div>';
@@ -255,7 +344,7 @@
     h += '<div class="sec"><div class="sec-h"><h2>التوصيات</h2></div><div class="card">';
     if (!S.recs.length) h += '<p class="small muted" style="margin-bottom:12px">مفيش توصيات مضافة. لازم 3: الـcounselor + مدرسين اتنين.</p>';
     S.recs.forEach(function (r, i) {
-      h += '<div class="item"><div class="ico2">✍️</div><div class="grow"><b class="small">' + esc(r.name || 'بدون اسم') + '</b><div class="xs muted">' + esc(r.role || '') + (r.subject ? ' — ' + esc(r.subject) : '') + '</div>' +
+      h += '<div class="item"><div class="ico2">' + SVG.pen + '</div><div class="grow"><b class="small">' + esc(r.name || 'بدون اسم') + '</b><div class="xs muted">' + esc(r.role || '') + (r.subject ? ' — ' + esc(r.subject) : '') + '</div>' +
         '<div class="row" style="gap:6px;margin-top:6px"><button class="chip' + (r.state === 'asked' ? ' on' : '') + '" data-act="recstate" data-i="' + i + '" data-k="asked">اتطلب</button><button class="chip' + (r.state === 'done' ? ' on' : '') + '" data-act="recstate" data-i="' + i + '" data-k="done">اتسلّم</button></div></div>' +
         '<button class="icon-btn" data-act="recdel" data-i="' + i + '" aria-label="حذف">✕</button></div>';
     });
@@ -279,7 +368,7 @@
 
   /* ---------- advice ---------- */
   function advice() {
-    var h = '<div class="notice bad" style="margin-bottom:14px"><span class="ico">✋</span><div><b>اقرأ ده الأول</b><br>مفيش تطبيق ولا مستشار ولا «حيلة» بتضمن القبول في الجامعات دي. اللي هنا بيحسّن فرصك وينظّم شغلك ويوفر عليك وقت وفلوس. أي حد يوعدك بغير كده بيضحك عليك.</div></div>';
+    var h = '<div class="notice bad" style="margin-bottom:14px"><span class="ico">' + SVG.alert + '</span><div><b>اقرأ ده الأول</b><br>مفيش تطبيق ولا مستشار ولا «حيلة» بتضمن القبول في الجامعات دي. اللي هنا بيحسّن فرصك وينظّم شغلك ويوفر عليك وقت وفلوس. أي حد يوعدك بغير كده بيضحك عليك.</div></div>';
     ADVICE.forEach(function (a) { h += adviceCard(a); });
     h += '<div class="card" style="margin-top:6px"><h3 style="font-size:17px;margin-bottom:8px">لو محتاج تتكلم</h3><p class="small muted">أي قرار كبير — تسيب النهضة، تدفع فلوس، تسافر — متاخدهوش لوحدك. اتكلم مع أهلك الأول.</p></div>';
     view.innerHTML = h;

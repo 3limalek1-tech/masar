@@ -19,7 +19,7 @@
 html,body{margin:0;padding:0;background:var(--bg)}
 body{font-family:var(--ff);font-size:var(--fs);line-height:1.8;color:var(--ink);font-weight:400;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  padding-bottom:calc(var(--tab-h) + var(--safe-b) + 26px);overflow-x:hidden}
+  padding-bottom:calc(var(--tab-h) + var(--safe-b) + 52px);overflow-x:hidden}
 h1,h2,h3,h4{font-family:var(--ff-d);margin:0;line-height:1.3;font-weight:800;letter-spacing:-.3px}
 p{margin:0}
 button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
@@ -240,3 +240,10 @@ textarea.essay{min-height:340px;font-size:17px;line-height:2}
 .hero .num{animation:pop .5s cubic-bezier(.2,.9,.2,1) both}
 @media (max-width:360px){:root{--fs:16.5px;--fs-xl:25px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.ringcap{font-size:11.5px;color:rgba(255,255,255,.92);margin-top:9px;font-weight:600;letter-spacing:.2px}
+.numgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.numcell{background:var(--card-2);border:1px solid var(--line);border-radius:15px;padding:12px 13px}
+.numcell b{display:block;font-family:var(--ff-d);font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.3px}
+.numcell span{font-size:11.5px;color:var(--muted);font-weight:600}
+.view{padding-bottom:34px}

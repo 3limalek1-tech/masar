@@ -240,3 +240,25 @@ window.QUICK_SCHOOLS = [
  {n:'Rice University', u:'https://admission.rice.edu/'},
  {n:'University of Notre Dame', u:'https://admissions.nd.edu/'}
 ];
+
+/* أرقام رسمية من Common Data Set 2025-26 (آخر دورة منشورة) — الفترة Fall 2025 */
+window.STATS = {
+  princeton:  { acc:4.4,  intlAcc:2.3, needBlind:true,  fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://ir.princeton.edu/other-university-data/common-data-set' },
+  harvard:    { acc:4.2,  intlAcc:null, needBlind:true, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://oira.harvard.edu/common-data-set' },
+  yale:       { acc:4.7,  intlAcc:null, needBlind:true, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://oir.yale.edu/common-data-set' },
+  swarthmore: { acc:7.5,  intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.swarthmore.edu/institutional-effectiveness/common-data-set' },
+  dartmouth:  { acc:6.0,  intlAcc:null, needBlind:true, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.dartmouth.edu/oir/data-reporting/common-data-set.html' },
+  grinnell:   { acc:14.5, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.grinnell.edu/about/leadership/offices-services/institutional-effectiveness/common-data-set' },
+  carleton:   { acc:21.8, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.carleton.edu/institutional-research/common-data-set/' },
+  reed:       { acc:29.2, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.reed.edu/ir/cds/' },
+  amherst:    { acc:null, intlAcc:null, needBlind:true,  fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.amherst.edu/about/facts/common_data_sets' },
+  williams:   { acc:null, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:70,   aidIntlAvg:90000, cds:'https://hub.williams.edu/institutional-research/common-data-set/' },
+  pomona:     { acc:null, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:41,   aidIntlAvg:74000, cds:'https://www.pomona.edu/administration/institutional-research/information-center/common-data-set' },
+  brown:      { acc:null, intlAcc:null, needBlind:true,  fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://oir.brown.edu/institutional-data/common-data-set' }
+};
+window.STATS_META = {
+  cycle: 'Common Data Set 2025-26 — قبول خريف 2025',
+  checked: '28 ديسمبر 2026',
+  note: 'نسبة القبول = المقبولين ÷ المتقدمين (C1). نسب الدوليين بتتنشر بس في الـCDS اللي فيه تفصيل إقامة.',
+  aidNote: 'أرقام المساعدة الدولية من صفحات المساعدة المالية الرسمية للجامعة (ويليامز: ~70% من الدوليين بياخدوا مساعدة بمتوسط >90 ألف. بومونا: 41% بمتوسط ~74 ألف).'
+};
