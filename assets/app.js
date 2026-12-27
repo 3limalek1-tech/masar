@@ -263,6 +263,10 @@
     if (st.needBlind) { i = Math.min(3, i + 1); notes.push('need-blind للطلاب الدوليين: القدرة على الدفع مش بتُحسب ضدك.'); }
     else { i = Math.max(0, i - 1); notes.push('need-aware: طلب مساعدة كاملة بيقلل فرصك مقارنة بطلبة مش طالبين مساعدة.'); }
     if (s.id === 'williams' || s.id === 'pomona' || s.id === 'princeton') notes.push('لسه لازم تأكد إنك بتقدّم first-year مش transfer — لو transfer، الحساب كله بيتغير.');
+    if (s.id === 'harvard' || s.id === 'yale' || s.id === 'brown' || s.id === 'dartmouth') {
+      var hasTest = (S.tests && (S.tests.sat || S.tests.act));
+      if (!hasTest) { i = 0; notes.push('الجامعة دي بتطلب SAT أو ACT إلزامي، ومفيش نتيجة في ملفك — الطلب نفسه ناقص.'); }
+    }
     if (s.id === 'grinnell') notes.push('مفيش رسوم تقديم، وبيغطي 100% من الاحتياج بمنح وشغل جزئي.');
     if (s.id === 'amherst') notes.push('أقوى مزيج: need-blind + تغطية كاملة + بيقبل طالب جديد مع تسجيلك في النهضة.');
     var names = ['منخفض جداً', 'منخفض', 'ممكن', 'أقرب للاحتمال'];
@@ -298,7 +302,7 @@
         '<div class="numgrid">' +
           numCell('نسبة القبول', st.acc == null ? 'مش منشور' : st.acc + '%') +
           numCell('قبول الدوليين', st.intlAcc == null ? 'مش منشور' : st.intlAcc + '%') +
-          numCell('need-blind', st.needBlind ? 'نعم' : 'لأ') +
+          numCell('need-blind', st.needBlind === true ? 'نعم' : st.needBlind === false ? 'لأ' : 'مش متحقق') +
           numCell('تغطية الاحتياج', st.fullNeed ? '100%' : 'مش مؤكد') +
         '</div>' +
         '<p class="small" style="margin-top:12px;line-height:1.75;color:var(--ink-2)">' + esc(b.why) + '</p>' +

@@ -247,7 +247,7 @@ window.STATS = {
   harvard:    { acc:4.2,  intlAcc:null, needBlind:true, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://oira.harvard.edu/common-data-set' },
   yale:       { acc:4.7,  intlAcc:null, needBlind:true, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://oir.yale.edu/common-data-set' },
   swarthmore: { acc:7.5,  intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.swarthmore.edu/institutional-effectiveness/common-data-set' },
-  dartmouth:  { acc:6.0,  intlAcc:null, needBlind:true, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.dartmouth.edu/oir/data-reporting/common-data-set.html' },
+  dartmouth:  { acc:6.0,  intlAcc:null, needBlind:null, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.dartmouth.edu/oir/data-reporting/common-data-set.html' },
   grinnell:   { acc:14.5, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.grinnell.edu/about/leadership/offices-services/institutional-effectiveness/common-data-set' },
   carleton:   { acc:21.8, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.carleton.edu/institutional-research/common-data-set/' },
   reed:       { acc:29.2, intlAcc:null, needBlind:false, fullNeed:true,  aidIntlPct:null, aidIntlAvg:null, cds:'https://www.reed.edu/ir/cds/' },
