@@ -179,7 +179,8 @@
   }
   function schoolCard(s) {
     var d = dlText(s.dl);
-    return '<a class="school" href="#/school/' + s.id + '"><div class="top"><div class="grow"><h3>' + esc(s.ar) + '</h3><div class="en">' + esc(s.en) + '</div></div>' +
+    var mc = s.status === 'open' ? '' : s.status === 'check' ? ' g' : ' r';
+    return '<a class="school" href="#/school/' + s.id + '"><div class="top"><div class="mono' + mc + '">' + esc(s.en.charAt(0)) + '</div><div class="grow"><h3>' + esc(s.ar) + '</h3><div class="en">' + esc(s.en) + '</div></div>' +
       '<div class="dl ' + d.c + '"><b>' + (days(s.dl) < 0 ? '—' : days(s.dl) === 0 ? 'اليوم' : days(s.dl)) + '</b><span>' + (days(s.dl) < 0 ? 'فات' : 'يوم') + '</span></div></div>' +
       '<div class="meta">' + statusTag(s) + '<span class="tag gray">' + arDate(s.dl) + '</span><span class="tag gray">' + esc(s.tests.split('—')[0].trim()) + '</span></div>' +
       '<div class="line"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>' + esc(s.place) + '</span></div>' +
@@ -190,7 +191,8 @@
     if (!s) { location.hash = '#/schools'; return; }
     barTitle.textContent = s.ar; barSub.textContent = s.en;
     var d = dlText(s.dl);
-    var h = '<div class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="font-size:24px">' + esc(s.ar) + '</h2><div class="xs muted" style="direction:ltr;text-align:right">' + esc(s.en) + '</div></div>' + statusTag(s) + '</div>' +
+    var mc2 = s.status === 'open' ? '' : s.status === 'check' ? ' g' : ' r';
+    var h = '<div class="card"><div class="row between" style="align-items:flex-start"><div class="row" style="gap:12px"><div class="mono' + mc2 + '" style="width:52px;height:52px;font-size:22px">' + esc(s.en.charAt(0)) + '</div><div><h2 style="font-size:24px">' + esc(s.ar) + '</h2><div class="xs muted" style="direction:ltr;text-align:right">' + esc(s.en) + '</div></div>' + statusTag(s) + '</div>' +
       '<div class="divider"></div>' +
       '<div class="row between"><div><div class="xs muted">آخر موعد للتقديم</div><div style="font-family:var(--ff-d);font-weight:900;font-size:22px;margin-top:2px">' + arDate(s.dl, true) + '</div></div><div class="dl ' + d.c + '" style="min-width:70px"><b>' + (days(s.dl) < 0 ? '—' : days(s.dl)) + '</b><span>' + (days(s.dl) < 0 ? 'فات' : 'يوم فاضل') + '</span></div></div>' +
       '<p class="xs muted" style="margin-top:8px">' + esc(s.dlNote.replace('آخر موعد للتقديم','الموعد النهائي')) + '</p></div>';
@@ -317,7 +319,14 @@
         '<div class="field"><label>الوصف (150 حرف)</label><textarea class="input" style="min-height:90px" maxlength="150" data-path="activities.' + i + '.desc" placeholder="فعل + دور + أثر بالأرقام">' + esc(a.desc) + '</textarea><div class="counter' + (n > 150 ? ' over' : '') + '"><span>فعل + دور + أثر</span><b>' + n + '/150</b></div></div>' +
         '<div class="grid2">' + inp('ساعات/أسبوع', 'activities.' + i + '.hours', a.hours, '5', 'number') + inp('أسابيع/سنة', 'activities.' + i + '.weeks', a.weeks, '20', 'number') + '</div></div>';
     });
-    h += '<button class="btn soft block" data-act="actadd">+ ضيف نشاط</button></div>';
+    h += '<button class="btn soft block" data-act="actadd">+ ضيف نشاط</button>' +
+      '<details class="acc" style="margin-top:12px"><summary>إزاي تكتب الـ150 حرف؟<span class="ar">›</span></summary><div class="body">' +
+      '<p>الصيغة: <b>فعل + إيه اللي عملته + أثر أو رقم</b>. من غير صفات زي «متميز» أو «شغوف».</p>' +
+      '<div class="ex"><b>ضعيف:</b> «عملت تطبيق مذاكرة كويس جداً وساعدني أنظم وقتي.»</div>' +
+      '<div class="ex"><b>أحسن:</b> «بنيت تطبيق مذاكرة بواجهة عربية وجدولة تكرار متباعد؛ استخدمته 3 مواد وقلّل وقت المراجعة للنص.»</div>' +
+      '<div class="ex"><b>أحسن:</b> «مطوّر تطبيق أذكار وقرآن كامل (604 صفحة مصحف)؛ نُشر على الويب وثبّته على الموبايل.»</div>' +
+      '<p style="margin-top:10px">متحطش حاجة مش عملتها. اللجنة بتسأل عن التفاصيل في المقابلة لو فيه.</p>' +
+      '</div></details></div>';
 
     h += '<div class="sec"><div class="sec-h"><h2>الجوائز</h2></div><div class="card">' + listBlock('awards', S.awards, 'جائزة', 'الاسم والجهة', 'السنة') + '</div></div>';
     h += '<div class="sec"><div class="sec-h"><h2>خدمة المجتمع</h2></div><div class="card">' + listBlock('service', S.service, 'خدمة', 'الوصف', 'الساعات') + '</div></div>';
