@@ -252,6 +252,19 @@
 
   /* ---------- chances ---------- */
   function r1(x) { return Math.round(x * 10) / 10; }
+  function profileReady() {
+    var gpa = parseFloat((S.education || {}).gpa);
+    var uni = (S.education || {}).uni;
+    var acts = (S.activities || []).filter(function (a) { return a.desc && a.desc.trim().length > 10; }).length;
+    return { ok: (!isNaN(gpa) && gpa > 0 && !!uni && acts >= 1), gpa: gpa, uni: !!uni, acts: acts };
+  }
+  function missingList() {
+    var m = [], p = profileReady();
+    if (!p.gpa) m.push('GPA');
+    if (!p.uni) m.push('الجامعة الحالية');
+    if (p.acts < 1) m.push('نشاط واحد بوصف');
+    return m;
+  }
   function rangeOf(s) {
     var st = (window.STATS || {})[s.id] || {};
     var hasTest = (S.tests && (S.tests.sat || S.tests.act));
