@@ -326,6 +326,7 @@
           numCell('مدى SAT', st.sat && st.sat[0] ? st.sat[0] + '–' + st.sat[1] : 'مش منشور') +
           numCell('مدى ACT', st.act && st.act[0] ? st.act[0] + '–' + st.act[1] : 'مش منشور') +
           numCell('متوسط منحة الاحتياج', st.avgAid ? '$' + fmt(st.avgAid) : 'مش منشور') +
+          numCell('طلبة سنة أولى بمساعد', st.aidPct ? st.aidPct + '%' : 'مش منشور') +
           numCell('ملتحقين', st.enr ? fmt(st.enr) : 'مش منشور') +
         '</div>' +
         '<p class="small" style="margin-top:12px;line-height:1.75;color:var(--ink-2)">' + esc(b.why) + '</p>' +
