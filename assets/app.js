@@ -296,7 +296,9 @@
   }
   function profile() {
     var e = S.education, t = S.tests;
-    var h = '<div class="card"><div class="row between"><div><div style="font-family:var(--ff-d);font-weight:900;font-size:22px">' + esc(S.profile.name) + '</div><div class="xs muted" style="margin-top:3px">' + esc(e.school) + ' — ' + esc(e.diploma) + '</div></div><div style="text-align:center"><div style="font-family:var(--ff-d);font-weight:900;font-size:24px;color:var(--accent)">' + esc(e.gpa) + '</div><div class="xs muted">GPA</div></div></div>' +
+    var nm = S.profile.name || 'ملفك';
+    var sub = e.school ? (e.school + (e.diploma ? ' — ' + e.diploma : '')) : 'اكتب بيانات مدرستك تحت';
+    var h = '<div class="card"><div class="row between"><div><div style="font-family:var(--ff-d);font-weight:900;font-size:22px">' + esc(nm) + '</div><div class="xs muted" style="margin-top:3px">' + esc(sub) + '</div></div><div style="text-align:center"><div style="font-family:var(--ff-d);font-weight:900;font-size:24px;color:var(--accent)">' + esc(e.gpa || '—') + '</div><div class="xs muted">GPA</div></div></div>' +
       '<div class="divider"></div><div class="row wrap" style="gap:6px"><span class="tag info">' + esc(e.uni) + '</span><span class="tag gray">' + esc(t.est ? 'EST ' + t.est : 'من غير EST') + '</span>' + (t.sat ? '<span class="tag gray">SAT ' + esc(t.sat) + '</span>' : '<span class="tag warn">مفيش SAT</span>') + '</div></div>';
 
     h += '<div class="sec"><div class="sec-h"><h2>البيانات الشخصية</h2></div><div class="card">' +
