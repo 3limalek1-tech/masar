@@ -96,7 +96,7 @@
     var page = parts[0] || 'home';
     var id = parts[1] || '';
     setTabs(page);
-    backBtn.hidden = !(page === 'school' || page === 'essay' || page === 'advice' || page === 'chances');
+    backBtn.hidden = !(page === 'school' || page === 'essay' || page === 'advice');
     var t = TITLES[page] || TITLES.home;
     barTitle.textContent = t[0]; barSub.textContent = t[1];
     window.scrollTo(0, 0);
@@ -112,7 +112,7 @@
     else if (page === 'advice') advice();
   }
   function setTabs(page) {
-    var map = { home:'home', plan:'plan', schools:'schools', school:'schools', chances:'schools', profile:'profile', write:'write', essay:'write', docs:'docs', advice:'home' };
+    var map = { home:'home', plan:'plan', schools:'schools', school:'schools', chances:'chances', profile:'profile', write:'write', essay:'write', docs:'docs', advice:'home' };
     var want = map[page] || 'home';
     var links = document.querySelectorAll('.tabbar a');
     for (var i = 0; i < links.length; i++) {
@@ -185,8 +185,7 @@
     var list = SCHOOLS.slice().sort(function (a, b) { return parseD(a.dl) - parseD(b.dl); });
     var counts = { all: list.length, open: 0, check: 0, blocked: 0 };
     list.forEach(function (s) { counts[s.status]++; });
-    var h = '<div class="row" style="gap:8px;margin-bottom:12px"><a class="btn sm soft" href="#/chances" style="flex:1">' + SVG.chart + ' تقديري لكل جامعة</a></div>';
-    h += '<div class="chips">' +
+    var h = '<div class="chips">' +
       chip('all', 'الكل (' + counts.all + ')') + chip('open', 'متاح (' + counts.open + ')') + chip('check', 'بشرط (' + counts.check + ')') + chip('blocked', 'مقفول (' + counts.blocked + ')') + '</div>';
     h += '<div class="notice info" style="margin:4px 0 14px"><span class="ico">✓</span><div>كل موعد ومعلومة هنا اتقرأ من الصفحة الرسمية للجامعة في <b>' + CHECKED + '</b>. اللي مش متأكد منه مكتوب عليه «محتاج تأكيد» — مش مخترع.</div></div>';
     var shown = list.filter(function (s) { return filter === 'all' || s.status === filter; });
@@ -253,24 +252,41 @@
   function bandOf(s) {
     var st = (window.STATS || {})[s.id] || {};
     if (s.status === 'blocked') return { i: -1, t: 'مقفول دلوقتي', cls: 'bad', why: s.why };
-    var i;
-    if (st.acc == null) i = 1;
-    else if (st.acc < 6) i = 0;
-    else if (st.acc < 12) i = 1;
-    else if (st.acc < 25) i = 2;
-    else i = 3;
     var notes = [];
-    if (st.needBlind) { i = Math.min(3, i + 1); notes.push('need-blind للطلاب الدوليين: القدرة على الدفع مش بتُحسب ضدك.'); }
-    else { i = Math.max(0, i - 1); notes.push('need-aware: طلب مساعدة كاملة بيقلل فرصك مقارنة بطلبة مش طالبين مساعدة.'); }
-    if (s.id === 'williams' || s.id === 'pomona' || s.id === 'princeton') notes.push('لسه لازم تأكد إنك بتقدّم first-year مش transfer — لو transfer، الحساب كله بيتغير.');
+    var rate = null, src = '';
+    if (st.intlApps && st.intlAdm) { rate = st.intlAdm / st.intlApps * 100; src = 'قبول الدوليين'; }
+    else if (st.acc != null) { rate = st.acc; src = 'نسبة القبول الكلية (مفيش رقم للدوليين منشور)'; }
+
+    var i;
+    if (rate == null) { i = 0; notes.push('مفيش رقم منشور نقدر نبني عليه — بنفترض الأصعب.'); }
+    else if (rate < 5) i = 0;
+    else if (rate < 12) i = 1;
+    else if (rate < 25) i = 2;
+    else i = 2;
+    if (rate != null) notes.push('الرقم اللي بنى عليه: ' + src + ' = ' + (Math.round(rate * 10) / 10) + '%.');
+
+    if (!st.needBlind) { i = Math.max(0, i - 1); notes.push('need-aware: طلب مساعدة كاملة بيقلل فرصك مقارنة بطلبة مش طالبين.'); }
+    else notes.push('need-blind للدوليين: طلب المساعدة مش بيقلل فرصك — بس المنافسة نفسها على عدد أماكن صغير.');
+
+    var hasTest = (S.tests && (S.tests.sat || S.tests.act));
     if (s.id === 'harvard' || s.id === 'yale' || s.id === 'brown' || s.id === 'dartmouth') {
-      var hasTest = (S.tests && (S.tests.sat || S.tests.act));
-      if (!hasTest) { i = 0; notes.push('الجامعة دي بتطلب SAT أو ACT إلزامي، ومفيش نتيجة في ملفك — الطلب نفسه ناقص.'); }
+      if (!hasTest) { i = 0; notes.push('بتطلب SAT أو ACT إلزامي، ومفيش نتيجة في ملفك — الطلب نفسه ناقص.'); }
+    } else if (!hasTest) {
+      notes.push('بتقبل من غير SAT/ACT، فمفيش اختبار بيشتغل لصالحك — الملف كله على GPA والمقال والتوصيات.');
     }
-    if (s.id === 'grinnell') notes.push('مفيش رسوم تقديم، وبيغطي 100% من الاحتياج بمنح وشغل جزئي.');
-    if (s.id === 'amherst') notes.push('أقوى مزيج: need-blind + تغطية كاملة + بيقبل طالب جديد مع تسجيلك في النهضة.');
-    var names = ['منخفض جداً', 'منخفض', 'ممكن', 'أقرب للاحتمال'];
-    var clss = ['bad', 'warn', 'info', 'ok'];
+
+    var gpa = parseFloat((S.education || {}).gpa);
+    if (gpa >= 3.8) notes.push('GPA ' + gpa.toFixed(2) + ' ده أقوى حاجة في ملفك — لازم يبان في الـtranscript الرسمي.');
+    else if (gpa) notes.push('GPA ' + gpa.toFixed(2) + ' متوسط للجامعات دي — محتاج حاجة تانية تشيل الملف.');
+
+    if (s.id === 'williams' || s.id === 'pomona' || s.id === 'princeton') notes.push('لسه لازم تأكد إنك بتقدّم first-year مش transfer — لو transfer، الحساب بيتغير تمامًا.');
+    if (s.id === 'grinnell') notes.push('مفيش رسوم تقديم، وبيغطي 100% من الاحتياج — أقل واحدة تعقيدًا في الورق.');
+    if (s.id === 'amherst') notes.push('أمهرست أقرب حاجة لملفك: need-blind + تغطية كاملة + بتقبل طالب جديد مع تسجيلك في النهضة.');
+    if (s.id === 'reed' || s.id === 'carleton' || s.id === 'swarthmore') notes.push('المساعدة للtransfer الدولي محدودة أو مقفولة — دي أكبر عقبة مش النسبة.');
+
+    i = Math.max(0, Math.min(2, i));
+    var names = ['منخفض جداً', 'منخفض', 'ممكن'];
+    var clss = ['bad', 'warn', 'info'];
     return { i: i, t: names[i], cls: clss[i], why: notes.join(' ') };
   }
   function chances() {
@@ -292,6 +308,7 @@
 
     h += '<div class="notice warn" style="margin:14px 0"><span class="ico">' + SVG.alert + '</span><div><b>اقرأ ده قبل أي رقم</b><br>دي مقارنة بأرقام منشورة رسميًا — مش نسبة قبول شخصية. محدش يقدر يحسب نسبة قبول لفرد. الأرقام بتوصف حجم المنافسة، مش فرصتك أنت.</div></div>';
 
+    h += '<p class="small" style="margin:2px 2px 14px;line-height:1.75;color:var(--ink-2)"><b>الخلاصة:</b> مع مساعدة كاملة وبدون اختبار، المنافسة في الجامعات دي على عدد أماكن صغير جدًا. الفرق بين «منخفض» و«منخفض جدًا» مش كبير — القرار الحقيقي هو: أنهي 5 هتقدّم لهم بأقوى مقال وتوصيات، مش 12 طلب ناقص.</p>';
     list.forEach(function (s) {
       var b = bandOf(s), st = (window.STATS || {})[s.id] || {};
       var mc = s.status === 'open' ? '' : s.status === 'check' ? ' g' : ' r';
@@ -563,13 +580,13 @@
 
   /* ---------- swipe between tabs ---------- */
   (function () {
-    var ORDER = ['home', 'plan', 'schools', 'profile', 'write', 'docs'];
+    var ORDER = ['home', 'plan', 'schools', 'chances', 'profile', 'write', 'docs'];
     var startX = 0, startY = 0, dx = 0, active = false, locked = null;
     function curPage() {
       var p = (location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] || 'home';
       if (p === 'school') return 'schools';
       if (p === 'essay') return 'write';
-      if (p === 'chances') return 'schools';
+      if (p === 'chances') return 'chances';
       if (p === 'advice') return 'home';
       return p;
     }
