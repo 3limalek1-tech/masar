@@ -163,7 +163,7 @@
     });
     h += '</div>';
 
-    h += '<div class="sec"><div class="notice ' + (CSSK() ? 'warn' : 'info') + '"><span class="ico">' + (CSSK() ? '⚠️' : 'ℹ️') + '</span><div><b>' + (CSSK() ? 'CSS Profile واقف لحد 15 يناير' : 'تذكير') + '</b><br>' + (CSSK() ? 'منصة College Board مقفولة بسبب مشكلة أمنية، وهتفتح 15 يناير على منصة جديدة والرسوم waived. الجامعات بتقول إن التأخير مش هيأثر عليك.' : 'مفيش حاجة بتضمن القبول. اللي بتعمله هنا: أقصى تحسين واقعي وتنظيم وتقديم في الوقت.') + '</div></div></div>';
+    h += '<div class="sec"><div class="notice ' + (CSSK() ? 'warn' : 'info') + '"><span class="ico">' + (CSSK() ? '⚠️' : 'ℹ️') + '</span><div><b>' + (CSSK() ? 'CSS Profile واقف لحد 15 يناير' : 'تذكير') + '</b><br>' + (CSSK() ? 'منصة College Board مقفولة بسبب مشكلة أمنية، وهتفتح 15 يناير على منصة جديدة والرسوم waived. College Board بتشجع الجامعات تدّي مرونة — ده طلب مش ضمان. اطلب تمديد مكتوب من مكتب المساعدة في أمهرست وجرينيل (موعدهم 15 يناير).' : 'مفيش حاجة بتضمن القبول. اللي بتعمله هنا: أقصى تحسين واقعي وتنظيم وتقديم في الوقت.') + '</div></div></div>';
 
     h += '<div class="sec"><div class="sec-h"><h2>نصيحة صادقة</h2><a class="hint" href="#/advice">اقرأ الكل ←</a></div>';
     ADVICE.slice(0, 2).forEach(function (a) { h += adviceCard(a); });
